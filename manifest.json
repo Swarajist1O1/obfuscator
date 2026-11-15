@@ -1,0 +1,206 @@
+{
+  "manifest_version": 3,
+  "name": "Obfuscator: spoiler-free video lengths",
+  "short_name": "Obfuscator",
+  "version": "0.1.0",
+  "description": "Hides how long videos are, so the remaining runtime can't spoil the ending. Padded progress bar, smart per-channel rules, YouTube, Twitch, Netflix, Prime Video and JioHotstar.",
+  "icons": {
+    "16": "assets/icon-16.png",
+    "32": "assets/icon-32.png",
+    "48": "assets/icon-48.png",
+    "128": "assets/icon-128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "*://www.youtube.com/*",
+    "*://www.youtube-nocookie.com/*",
+    "*://www.twitch.tv/*",
+    "*://www.netflix.com/*",
+    "*://*.primevideo.com/*",
+    "*://www.amazon.com/gp/video/*",
+    "*://www.amazon.co.uk/gp/video/*",
+    "*://www.amazon.de/gp/video/*",
+    "*://www.amazon.in/gp/video/*",
+    "*://www.amazon.co.jp/gp/video/*",
+    "*://www.amazon.ca/gp/video/*",
+    "*://www.amazon.com.au/gp/video/*",
+    "*://www.hotstar.com/*"
+  ],
+  "action": {
+    "default_title": "Obfuscator",
+    "default_popup": "src/ui/popup.html",
+    "default_icon": {
+      "16": "assets/icon-16.png",
+      "32": "assets/icon-32.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/ui/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://www.youtube-nocookie.com/*"
+      ],
+      "js": [
+        "src/shared/timestamps.js",
+        "src/shared/abstract-time.js",
+        "src/shared/sites.js",
+        "src/shared/settings.js",
+        "src/shared/presets.js",
+        "src/shared/rules.js",
+        "src/shared/fakebar-math.js",
+        "src/content/core.js",
+        "src/content/fakebar.js",
+        "src/content/timeinfo.js",
+        "src/content/sites/youtube.js"
+      ],
+      "css": [
+        "src/content/styles/common.css",
+        "src/content/styles/youtube.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://www.youtube-nocookie.com/*"
+      ],
+      "js": [
+        "src/content/main-world/youtube-bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://www.twitch.tv/*"
+      ],
+      "js": [
+        "src/shared/timestamps.js",
+        "src/shared/abstract-time.js",
+        "src/shared/sites.js",
+        "src/shared/settings.js",
+        "src/shared/presets.js",
+        "src/shared/rules.js",
+        "src/shared/fakebar-math.js",
+        "src/content/core.js",
+        "src/content/fakebar.js",
+        "src/content/timeinfo.js",
+        "src/content/sites/twitch.js"
+      ],
+      "css": [
+        "src/content/styles/common.css",
+        "src/content/styles/twitch.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://www.netflix.com/*"
+      ],
+      "js": [
+        "src/shared/timestamps.js",
+        "src/shared/abstract-time.js",
+        "src/shared/sites.js",
+        "src/shared/settings.js",
+        "src/shared/presets.js",
+        "src/shared/rules.js",
+        "src/shared/fakebar-math.js",
+        "src/content/core.js",
+        "src/content/fakebar.js",
+        "src/content/timeinfo.js",
+        "src/content/series.js",
+        "src/content/sites/netflix.js"
+      ],
+      "css": [
+        "src/content/styles/common.css",
+        "src/content/styles/netflix.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://www.netflix.com/*"
+      ],
+      "js": [
+        "src/content/main-world/netflix-bridge.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://*.primevideo.com/*",
+        "*://www.amazon.com/gp/video/*",
+        "*://www.amazon.co.uk/gp/video/*",
+        "*://www.amazon.de/gp/video/*",
+        "*://www.amazon.in/gp/video/*",
+        "*://www.amazon.co.jp/gp/video/*",
+        "*://www.amazon.ca/gp/video/*",
+        "*://www.amazon.com.au/gp/video/*"
+      ],
+      "js": [
+        "src/shared/timestamps.js",
+        "src/shared/abstract-time.js",
+        "src/shared/sites.js",
+        "src/shared/settings.js",
+        "src/shared/presets.js",
+        "src/shared/rules.js",
+        "src/shared/fakebar-math.js",
+        "src/content/core.js",
+        "src/content/fakebar.js",
+        "src/content/timeinfo.js",
+        "src/content/series.js",
+        "src/content/sites/prime.js"
+      ],
+      "css": [
+        "src/content/styles/common.css",
+        "src/content/styles/prime.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://www.hotstar.com/*"
+      ],
+      "js": [
+        "src/shared/timestamps.js",
+        "src/shared/abstract-time.js",
+        "src/shared/sites.js",
+        "src/shared/settings.js",
+        "src/shared/presets.js",
+        "src/shared/rules.js",
+        "src/shared/fakebar-math.js",
+        "src/content/core.js",
+        "src/content/fakebar.js",
+        "src/content/timeinfo.js",
+        "src/content/series.js",
+        "src/content/sites/hotstar.js"
+      ],
+      "css": [
+        "src/content/styles/common.css",
+        "src/content/styles/hotstar.css"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "obfuscator@localhost",
+      "strict_min_version": "128.0"
+    }
+  },
+  "background": {
+    "service_worker": "dev/reloader.js",
+    "scripts": [
+      "dev/reloader.js"
+    ]
+  }
+}

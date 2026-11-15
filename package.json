@@ -1,0 +1,18 @@
+{
+  "name": "obfuscator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser extension that hides video lengths so the runtime can't spoil the ending.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "for f in $(find src dev -name '*.js'); do node --check \"$f\" || exit 1; done && node -e \"JSON.parse(require('fs').readFileSync('manifest.json'))\" && echo ok",
+    "zip": "node dev/package.mjs",
+    "smoke": "node dev/smoke.mjs",
+    "smoke:live": "node dev/live.mjs",
+    "smoke:twitch": "node dev/live-twitch.mjs",
+    "smoke:netflix": "node dev/live-netflix.mjs",
+    "smoke:prime": "node dev/live-prime.mjs",
+    "smoke:hotstar": "node dev/live-hotstar.mjs",
+    "reload": "npm run -s check && node dev/reload.mjs"
+  }
+}
