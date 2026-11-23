@@ -1,0 +1,292 @@
+/* Shared by every site. Flags on <html> are documented at the top of content/core.js. */
+
+:root {
+  --obf-accent: #e11d48;
+}
+
+/* ---------- Generic duration badges found by text (core.markDurationLeaves) ---------- */
+:is(.obf-pending, .obf-thumbs) [data-obf-dur]:not([data-obf-item="reveal"] *) {
+  opacity: 0 !important;
+}
+.obf-hover-reveal [data-obf-dur]:not([data-obf-item="reveal"] *):hover {
+  opacity: 1 !important;
+}
+
+/* ---------- Timestamp links in comments/descriptions (core.markTimestampLinks) ---------- */
+/* Fixed-width mask: the original width would tell "1:23:45" from "12:34". */
+a[data-obf-ts] {
+  font-size: 0 !important;
+  letter-spacing: 0 !important;
+}
+a[data-obf-ts]::before {
+  content: "⏱ ••:••";
+  font-size: var(--obf-fs, 14px);
+}
+
+/* ---------- Fake progress track ---------- */
+.obf-track {
+  position: relative;
+  cursor: pointer;
+  touch-action: none;
+}
+/* Bigger invisible hit area than the visible rail. */
+.obf-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8px;
+  bottom: -8px;
+}
+.obf-track-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 2px;
+  transition: height 0.1s ease;
+}
+.obf-track:hover .obf-track-rail {
+  height: 6px;
+}
+.obf-track-watched,
+.obf-track-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+}
+.obf-track-watched {
+  background: rgba(255, 255, 255, 0.35);
+}
+.obf-track-fill {
+  background: var(--obf-accent);
+}
+.obf-track-knob {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: var(--obf-accent);
+  transform: translateY(-50%) scale(0);
+  transition: transform 0.1s ease;
+}
+.obf-track:hover .obf-track-knob {
+  transform: translateY(-50%) scale(1);
+}
+.obf-track-tip {
+  position: absolute;
+  bottom: 16px;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(20, 20, 20, 0.92);
+  color: #fff;
+  font: 500 12px/1.3 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1;
+}
+.obf-track-tip[hidden],
+.obf-track-live {
+  display: none !important;
+}
+.obf-track-overtime .obf-track-fill {
+  animation: obf-overtime 1.6s ease-in-out infinite;
+}
+@keyframes obf-overtime {
+  50% { opacity: 0.45; }
+}
+.obf-track-denied .obf-track-rail {
+  animation: obf-deny 0.35s ease;
+}
+@keyframes obf-deny {
+  0%, 100% { transform: translate(0, -50%); }
+  25% { transform: translate(-4px, -50%); }
+  75% { transform: translate(4px, -50%); }
+}
+
+/* ---------- Skip buttons + bar toggle ---------- */
+.obf-skip-group {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  vertical-align: top;
+}
+.obf-skip {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  opacity: 0.9;
+  cursor: pointer;
+}
+.obf-skip:hover,
+.obf-skip:focus-visible {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.14);
+}
+.obf-skip:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: -2px;
+}
+.obf-skip:active .obf-icon {
+  transform: scale(0.9);
+}
+.obf-icon {
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.45));
+  transition: transform 0.08s ease;
+}
+.obf-icon-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.obf-icon-text {
+  fill: currentColor;
+  font-family: Roboto, Arial, system-ui, sans-serif;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.obf-icon-fill {
+  fill: currentColor;
+}
+.obf-icon-dim {
+  fill: currentColor;
+  opacity: 0.45;
+}
+/* Bar toggle: knob in accent colour when on, slash when off. */
+.obf-bar-toggle[aria-pressed="true"] .obf-icon-fill {
+  fill: var(--obf-accent);
+}
+.obf-bar-toggle[aria-pressed="true"] .obf-icon-slash {
+  display: none;
+}
+.obf-bar-toggle[aria-pressed="false"] .obf-icon-fill,
+.obf-bar-toggle[aria-pressed="false"] .obf-icon-dim {
+  opacity: 0.55;
+}
+
+/* ---------- A series' size, on streaming sites (content/series.js) ---------- */
+/* "5 Seasons" → "? Seasons", "Season 1 (8 Episodes)" → "Season 1". */
+[data-obf-ser-count] {
+  font-size: 0 !important;
+}
+[data-obf-ser-count]::after {
+  content: attr(data-obf-ser-count);
+  font-size: var(--obf-fs, 14px);
+}
+/* A dot between facts ("2025 · 5 Seasons") drawn as the item's ::before keeps its size. */
+[data-obf-ser-count]::before {
+  font-size: var(--obf-fs, 14px);
+}
+[data-obf-ser-count=""] {
+  display: none !important;
+}
+/* Seasons after the one you're on, episodes past the next few, and the site's "more
+   episodes" arrow while those it shows are still cut short. */
+[data-obf-ser-season],
+[data-obf-ser-later],
+[data-obf-ser-expander] {
+  display: none !important;
+}
+/* Episodes listed by "Show the next 3" (and the arrow coming back) slide open in turn. */
+@keyframes obf-series-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+    height: 0;
+    padding-block: 0;
+    margin-block: 0;
+  }
+}
+[data-obf-revealing] {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  animation: obf-series-reveal 450ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--obf-delay, 0ms) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-obf-revealing] {
+    animation: none;
+  }
+}
+/* The note under a cut-short list. Both sites are dark. */
+.obf-series-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #bcbcbc;
+  font: 400 14px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.obf-series-note > span {
+  margin-right: auto;
+}
+.obf-series-more {
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(109, 109, 110, 0.7);
+}
+.obf-series-more:hover {
+  background: rgba(109, 109, 110, 0.45);
+}
+.obf-series-more:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* The last entry of a season (or episode range) dropdown: "Later seasons (if any) hidden by
+   Obfuscator" and a button for one more. Takes the site's entry classes for its spacing. */
+.obf-picker-note {
+  list-style: none;
+}
+.obf-picker-note-body {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 13em;
+  cursor: default;
+  white-space: normal;
+}
+.obf-picker-note-body > span {
+  font-size: 0.8em;
+  font-weight: 400;
+  line-height: 1.35;
+  opacity: 0.75;
+}
+.obf-picker-note-body > .obf-series-more {
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 0.75em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+option.obf-picker-note {
+  font-style: italic;
+}
