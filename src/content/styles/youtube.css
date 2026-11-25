@@ -1,0 +1,304 @@
+/*
+ * YouTube. Selectors are grouped by leak so a YouTube redesign only needs edits in one place.
+ * "Pending" (settings not loaded yet) hides everything the protected state would.
+ */
+
+/* ---------- Player time display ---------- */
+:is(.obf-pending, .obf-hide-total) #movie_player:not(.ad-showing) :is(.ytp-time-separator, .ytp-time-duration),
+:is(.obf-pending, .obf-protect) [data-obf-remaining],
+.obf-hide-elapsed #movie_player:not(.ad-showing) .ytp-time-current {
+  display: none !important;
+}
+
+/* Our stand-in total / time left (content/timeinfo.js), styled like the native clock. */
+#movie_player .obf-time-info {
+  white-space: nowrap;
+}
+#movie_player .obf-time-left:not([data-obf-pill]) {
+  opacity: 0.85;
+}
+/* Colour coding: the value becomes a small tinted pill (colours are set inline). */
+#movie_player .obf-time-info [data-obf-pill] {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+  text-shadow: none;
+}
+#movie_player.ad-showing .obf-time-info {
+  display: none !important;
+}
+
+/* ---------- Native progress bar ---------- */
+/* Hide what's inside the native bar; our .obf-track is appended into the same container. */
+:is(.obf-pending, .obf-bar-fuzzy, .obf-bar-decoy, .obf-bar-hidden)
+  #movie_player:not(.ad-showing) .ytp-progress-bar-container > :not(.obf-track) {
+  visibility: hidden !important;
+}
+.obf-bar-hidden #movie_player:not(.ad-showing) .ytp-progress-bar-container {
+  pointer-events: none !important;
+}
+#movie_player .ytp-progress-bar-container > .obf-track {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+}
+/* Hover previews over the bar show a time (and storyboard frames). */
+:is(.obf-pending, .obf-bar-fuzzy, .obf-bar-decoy, .obf-bar-hidden)
+  #movie_player :is(.ytp-tooltip.ytp-preview, .ytp-tooltip.ytp-text-detail, .ytp-storyboard-framepreview, .ytp-tooltip-progress-bar-pill) {
+  display: none !important;
+}
+#movie_player.ad-showing :is(.obf-track, .obf-skip-group) {
+  display: none !important;
+}
+#movie_player .ytp-left-controls > .obf-skip-group {
+  margin-left: 4px;
+}
+
+/* ---------- Chapters ---------- */
+:is(.obf-pending, .obf-p-chapters) #movie_player .ytp-chapter-container,
+:is(.obf-pending, .obf-p-chapters) ytd-watch-flexy :is(
+    ytd-macro-markers-list-renderer,
+    ytd-horizontal-card-list-renderer:has(ytd-macro-markers-list-item-renderer),
+    ytd-engagement-panel-section-list-renderer[target-id^="engagement-panel-macro-markers"]
+  ) {
+  display: none !important;
+}
+
+/* ---------- "Most replayed" heat map ---------- */
+:is(.obf-pending, .obf-p-heatmap) #movie_player :is(.ytp-heat-map-container, .ytp-heat-map-chapter) {
+  display: none !important;
+}
+
+/* ---------- End screen cards (appear in the last ~20s) ---------- */
+:is(.obf-pending, .obf-p-end-screen) #movie_player:not(.ended-mode) :is(.ytp-ce-element, .ytp-ce-covering-overlay, .ytp-ce-shadow) {
+  display: none !important;
+}
+
+/* ---------- Transcript timestamps ---------- */
+:is(.obf-pending, .obf-p-transcript) :is(
+    ytd-transcript-segment-renderer .segment-timestamp,
+    [class*="TranscriptSegmentViewModelTimestamp"]
+  ) {
+  visibility: hidden !important;
+}
+
+/* ---------- Playlist length ---------- */
+/* "3 / 86" → "3 / ?" (panel header and the player's playlist button). Fixed text, so
+   the width can't hint at a 2- vs 3-digit total. */
+:is(.obf-pending, .obf-p-playlist-position) [data-obf-plpos] {
+  font-size: 0 !important;
+}
+:is(.obf-pending, .obf-p-playlist-position) [data-obf-plpos]::after {
+  content: attr(data-obf-plpos) " / ?";
+  font-size: var(--obf-fs, 14px);
+}
+/* Before the page is processed, hide the counter outright. */
+.obf-pending ytd-playlist-panel-renderer .index-message-wrapper,
+.obf-pending #movie_player .ytp-playlist-menu-button-text {
+  visibility: hidden !important;
+}
+/* Only the next N upcoming videos are listed (core sets data-obf-later). */
+.obf-pl-trunc ytd-playlist-panel-renderer [data-obf-later] {
+  display: none !important;
+}
+/* "86 videos" on playlist pages (marked by youtube.js#shapePlaylistPage, which follows the
+   playlist's channel's level). */
+[data-obf-count],
+.ytContentMetadataViewModelDelimiter:has(+ [data-obf-count]) {
+  display: none !important;
+}
+/* Playlist pages list only up to a few videos after where you are. */
+[data-obf-pl-list] > [data-obf-later] {
+  display: none !important;
+}
+/* "Later videos hidden by Obfuscator" and its "Show the next 3" button (youtube.js#laterNote).
+   Shown whether or not more videos exist, so it gives nothing away. */
+.obf-later {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 16px;
+  font: 400 1.2rem/1.8rem Roboto, Arial, sans-serif;
+  color: #606060;
+}
+.obf-later[data-kind="page"] {
+  padding: 16px 0;
+  font-size: 1.4rem;
+}
+/* Colours spelled out and solid, with a border: YouTube's --yt-spec-* variables aren't defined
+   everywhere this lands, and page-darkening extensions (Dark Reader) darken the page but not
+   our styles, which left a dark button on a dark page. html[dark] is YouTube's dark theme;
+   data-darkreader-scheme="dark" is Dark Reader's. */
+.obf-later-more {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid #ccc;
+  border-radius: 16px;
+  cursor: pointer;
+  font: 500 1.3rem/30px Roboto, Arial, sans-serif;
+  color: #0f0f0f;
+  background: #f2f2f2;
+}
+.obf-later-more:hover {
+  background: #e5e5e5;
+}
+:is(html[dark], html[data-darkreader-scheme="dark"]) .obf-later {
+  color: #aaa !important;
+}
+:is(html[dark], html[data-darkreader-scheme="dark"]) .obf-later-more {
+  color: #f1f1f1 !important;
+  background: #272727 !important;
+  border-color: #3f3f3f !important;
+}
+:is(html[dark], html[data-darkreader-scheme="dark"]) .obf-later-more:hover {
+  background: #3f3f3f !important;
+}
+.obf-later-more:focus-visible {
+  outline: 2px solid var(--yt-spec-call-to-action, #065fd4);
+  outline-offset: 2px;
+}
+
+/* ---------- Thumbnails everywhere ---------- */
+/* Every badge is hidden except ones marked safe: text without digits, like "LIVE"
+   (youtube.js#markSafeBadges). */
+:is(.obf-pending, .obf-thumbs) :is(
+    ytd-thumbnail-overlay-time-status-renderer,
+    yt-thumbnail-overlay-badge-view-model,
+    yt-thumbnail-badge-view-model
+  ):not([data-obf-item="reveal"] *):not([data-obf-safe]) {
+  opacity: 0 !important;
+}
+.obf-hover-reveal :is(ytd-thumbnail, yt-thumbnail-view-model):not([data-obf-badged]):hover :is(
+    ytd-thumbnail-overlay-time-status-renderer,
+    yt-thumbnail-overlay-badge-view-model,
+    yt-thumbnail-badge-view-model,
+    [data-obf-dur]
+  ) {
+  opacity: 1 !important;
+}
+/* Site off, but some channels have custom rules (core: obf-own): only their videos are
+   hidden. Cards not decided yet stay hidden for the moment that takes, so nothing flashes. */
+.obf-own :is(
+    ytd-rich-item-renderer, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer,
+    ytd-playlist-video-renderer, ytd-playlist-panel-video-renderer, ytd-movie-renderer, yt-lockup-view-model
+  ):is([data-obf-item="protect"], :not([data-obf-item])) :is(
+    ytd-thumbnail-overlay-time-status-renderer,
+    yt-thumbnail-overlay-badge-view-model,
+    yt-thumbnail-badge-view-model,
+    [data-obf-dur]
+  ):not([data-obf-item="reveal"] *):not([data-obf-safe]) {
+  opacity: 0 !important;
+}
+/* Stand-in badges ("Long", "~20 min", decoy clocks) drawn by youtube.js#renderBadges. */
+[data-obf-badged] {
+  position: relative;
+}
+.obf-badge {
+  display: none;
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  pointer-events: none;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font: 500 12px/18px Roboto, Arial, sans-serif;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+.obf-badge::before {
+  content: attr(data-label);
+}
+.obf-badge[data-tint] {
+  font-weight: 600;
+}
+.obf-thumb-sub .obf-badge:not([data-obf-item="reveal"] *),
+/* A channel with its own level gets a badge even where the site's level draws none. */
+.obf-thumbs [data-obf-level] .obf-badge:not([data-obf-item="reveal"] *),
+/* Site off: youtube.js draws badges only for channels with custom rules. */
+.obf-own .obf-badge:not([data-obf-item="reveal"] *) {
+  display: block;
+}
+/* Playlist sizes ("~60 videos", "Long playlist", "Playlist") show at every level, Blackout too. */
+.obf-thumbs .obf-badge[data-style="playlist"]:not([data-obf-item="reveal"] *) {
+  display: block;
+}
+/* Hover-to-reveal: ours shows the real value (YouTube removes its own badge on hover on some
+   pages, so ours is the one that can be relied on). Plain, since the value is in the text. */
+.obf-hover-reveal :is(ytd-thumbnail, yt-thumbnail-view-model, .ytLockupViewModelContentImage):hover .obf-badge[data-exact]:not([data-obf-item="reveal"] *) {
+  display: block;
+  background: rgba(0, 0, 0, 0.6) !important;
+  color: #fff !important;
+  font-weight: 500;
+}
+.obf-hover-reveal :is(ytd-thumbnail, yt-thumbnail-view-model, .ytLockupViewModelContentImage):hover .obf-badge[data-exact]::before {
+  content: attr(data-exact);
+}
+/* Small cards (playlist panel, compact lists) have smaller badges. */
+:is(ytd-playlist-panel-video-renderer, ytd-playlist-video-renderer) .obf-badge {
+  right: 4px;
+  bottom: 4px;
+  font-size: 11px;
+  line-height: 15px;
+  padding: 0 4px;
+}
+
+/* Lengths in the video lines of playlist cards ("… · 26:03"), drawn again by
+   youtube.js#maskPreviewLines without the real one. */
+a[data-obf-line] {
+  font-size: 0 !important;
+}
+a[data-obf-line]::before {
+  content: attr(data-obf-line);
+  font-size: var(--obf-fs, 1.2rem);
+}
+
+/* "View full playlist" on playlist cards: a button rather than a line of grey text. */
+yt-lockup-view-model .ytContentMetadataViewModelMetadataText a[href^="/playlist?list="] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin-top: 8px;
+  padding: 0 14px 0 10px;
+  border-radius: 16px;
+  background: #f2f2f2;
+  color: #0f0f0f !important;
+  font: 500 1.4rem/2rem Roboto, Arial, sans-serif;
+  text-decoration: none;
+}
+yt-lockup-view-model .ytContentMetadataViewModelMetadataText a[href^="/playlist?list="]::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  /* A list with a play triangle, like YouTube's own playlist icon. */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h13v2H3zm0 5h9v2H3zm0 5h9v2H3zM15 11l6 4.5-6 4.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+yt-lockup-view-model .ytContentMetadataViewModelMetadataText a[href^="/playlist?list="]:hover {
+  background: #e5e5e5;
+}
+:is(html[dark], html[data-darkreader-scheme="dark"]) yt-lockup-view-model .ytContentMetadataViewModelMetadataText a[href^="/playlist?list="] {
+  background: #272727 !important;
+  color: #f1f1f1 !important;
+}
+:is(html[dark], html[data-darkreader-scheme="dark"]) yt-lockup-view-model .ytContentMetadataViewModelMetadataText a[href^="/playlist?list="]:hover {
+  background: #3f3f3f !important;
+}
+
+/* Red "resume" bar: how far you got relative to the length. */
+:is(.obf-pending, .obf-thumb-progress) :is(
+    ytd-thumbnail-overlay-resume-playback-renderer,
+    yt-thumbnail-overlay-progress-bar-view-model
+  ):not([data-obf-item="reveal"] *) {
+  display: none !important;
+}
+/* Hover-to-play previews have their own bar and clock. */
+:is(.obf-pending, .obf-thumbs) :is(ytd-video-preview, #inline-preview-player, .ytp-inline-preview-mode) :is(
+    .ytp-progress-bar-container, .ytp-time-display, .ytp-inline-preview-progress-bar
+  ) {
+  visibility: hidden !important;
+}
