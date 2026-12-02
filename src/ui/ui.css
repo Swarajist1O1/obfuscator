@@ -1,0 +1,120 @@
+/* Shared by popup and options page. */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --panel: #f6f6f7;
+  --border: #e3e3e6;
+  --text: #18181b;
+  --muted: #6b6b74;
+  --accent: #e11d48;
+  --accent-ink: #ffffff;
+  --ok: #15803d;
+  --radius: 10px;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17171a;
+    --panel: #222226;
+    --border: #34343a;
+    --text: #ececf0;
+    --muted: #9d9da7;
+    --accent: #fb7185;
+    --accent-ink: #1a0a0f;
+    --ok: #4ade80;
+  }
+}
+/* A site's own accent while it is picked (see applyTheme in shared/sites.js). */
+:root[data-theme] { --accent: var(--site-accent); --accent-ink: var(--site-ink); }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme] { --accent: var(--site-accent-dark); --accent-ink: var(--site-ink-dark); }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* Set on body too: Chrome gives extension pages `body { font-size: 75% }`. */
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img { width: 28px; height: 28px; border-radius: 7px; }
+
+/* Switch */
+.switch { position: relative; display: inline-flex; flex: none; width: 38px; height: 22px; }
+.switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+.switch span { flex: 1; border-radius: 11px; background: var(--border); transition: background 0.15s; }
+.switch span::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+  border-radius: 50%; background: #fff; transition: transform 0.15s; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(16px); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Segmented control */
+.seg { display: flex; padding: 3px; gap: 3px; border-radius: 9px; background: var(--panel); border: 1px solid var(--border); }
+.seg label { flex: 1; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; text-align: center; white-space: nowrap; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+.seg input:checked + span { background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.15); }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg); cursor: pointer; font-weight: 500;
+}
+.btn:hover { background: var(--panel); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+input[type="text"], input[type="number"], select, textarea {
+  border: 1px solid var(--border); background: var(--bg); border-radius: 7px; padding: 6px 8px;
+}
+textarea { width: 100%; resize: vertical; min-height: 120px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- Level icons and pips (popup + options) ---------- */
+.level-icon {
+  width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; flex: none;
+}
+.pips { display: flex; gap: 2px; }
+.pips i { width: 6px; height: 3px; border-radius: 2px; background: var(--border); }
+.pips i.on { background: var(--muted); }
+
+/* ---------- Live preview (preview.js) ---------- */
+.preview { display: grid; gap: 8px; padding: 10px; }
+.preview-label { text-transform: uppercase; letter-spacing: 0.06em; font-size: 10px; font-weight: 600; }
+.thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.thumb {
+  position: relative; aspect-ratio: 16 / 9; border-radius: 6px;
+  background: linear-gradient(135deg, hsl(var(--hue) 45% 42%), hsl(calc(var(--hue) + 40) 50% 22%));
+}
+.thumb-badge {
+  position: absolute; right: 4px; bottom: 4px; max-width: calc(100% - 8px);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 0 4px; border-radius: 3px; background: rgb(0 0 0 / 0.7); color: #fff;
+  font: 500 10px/15px system-ui, sans-serif;
+}
+.thumb-badge.tint, .pill { font-weight: 600; }
+/* Three stills of the sample video: a tiny frame, the bar and the clock line as they'd look then. */
+.frames { display: grid; gap: 1px; border-radius: 7px; overflow: hidden; background: #2a2a2e; color: #f1f1f1; }
+.frame { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; align-items: center; padding: 5px 8px; background: #0f0f10; }
+.frame-still {
+  display: grid; place-items: end start; aspect-ratio: 16 / 9; border-radius: 4px; padding: 2px 3px;
+  background: linear-gradient(135deg, hsl(var(--hue) 45% 42%), hsl(calc(var(--hue) + 40) 50% 22%));
+  font: 600 8px/10px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; color: rgb(255 255 255 / 0.92);
+}
+.frame-body { display: grid; gap: 4px; min-width: 0; }
+.mini-bar { position: relative; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.25); overflow: hidden; }
+.mini-bar > span { position: absolute; inset: 0 auto 0 0; background: #f03; }
+.mini-bar.overtime > span { background: #fa3; }
+.mini-clock { font: 500 12px/17px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-clock.empty { color: rgb(255 255 255 / 0.55); }
+.pill { padding: 1px 5px; border-radius: 4px; }

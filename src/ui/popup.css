@@ -1,0 +1,178 @@
+/* One view, no scrolling: two columns, 620px wide (popups max out at 800 × 600). */
+body { width: 620px; padding: 12px 14px 14px; display: grid; gap: 10px; }
+h1 { font-size: 16px; }
+h2 { font-size: 13px; font-weight: 600; }
+.head-actions { gap: 10px; }
+.icon-btn {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); cursor: pointer;
+}
+.icon-btn:hover { background: var(--panel); }
+.icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.icon-btn .level-icon { width: 18px; height: 18px; }
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+/* Sites without channels (Netflix, Prime Video, JioHotstar): one column, "This video" last. */
+body.compact { width: 316px; padding: 10px 12px; gap: 8px; }
+body.compact main { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+/* A little tighter all round, so it fits under 600px even with the "Custom" note showing. */
+body.compact .preview .thumb { aspect-ratio: 16 / 5; }
+body.compact .frame { padding-block: 3px; }
+body.compact .level { gap: 5px; }
+body.compact .extra-row { padding-block: 3px; }
+body.compact .col { display: contents; }
+body.compact .level { order: 1; }
+body.compact .preview { order: 2; }
+body.compact #playlist-row { order: 3; margin-top: -4px; } /* as close to the example as the switches are to each other */
+body.compact #video-card { order: 4; }
+/* Not on a site we work on: no level to pick, just a note (and the switch and gear above). */
+body.nosite { width: 316px; }
+body.nosite main { grid-template-columns: minmax(0, 1fr); }
+body.nosite :is(.level, .preview) { display: none; }
+/* Popups stop at 600px tall, so "This video" takes two rows here: its heading with the status
+   beside it, then the title with the reveal button. */
+body.compact #video-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "head status" "title reveal" "note note";
+  column-gap: 10px; row-gap: 4px; align-items: center;
+}
+body.compact :is(#video, .video-foot) { display: contents; }
+body.compact #video-head { grid-area: head; }
+body.compact #status { grid-area: status; justify-self: end; }
+body.compact .video-title { grid-area: title; -webkit-line-clamp: 2; }
+body.compact .video-thumb { display: none; }
+body.compact #reveal { grid-area: reveal; }
+body.compact #video-card > p { grid-area: note; }
+/* Off: the level picker stays live (it is how you turn back on); the rest is parked. */
+/* Channel rules still apply with a site set to Off; only the master switch puts them aside. */
+#main.all-off .when-on { opacity: 0.5; pointer-events: none; }
+
+/* ---------- Level picker ---------- */
+.level { display: grid; gap: 7px; }
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.level-stop { position: relative; }
+.level-stop input { position: absolute; opacity: 0; pointer-events: none; }
+.level-face {
+  display: grid; justify-items: center; gap: 3px; padding: 7px 4px 6px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel);
+  cursor: pointer; transition: border-color 0.12s, background 0.12s;
+}
+.level-face:hover { border-color: var(--muted); }
+.level-stop input:checked + .level-face {
+  border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.level-stop input:focus-visible + .level-face { outline: 2px solid var(--accent); outline-offset: 2px; }
+.level-stop input:checked + .level-face .level-icon { color: var(--accent); }
+.level-name { font-size: 12px; font-weight: 600; }
+/* Custom: no level matches, so all four are greyed out (still clickable). */
+.levels.custom .level-face { opacity: 0.5; transition: opacity 0.12s, border-color 0.12s; }
+.levels.custom .level-face:hover { opacity: 0.85; }
+.level-stop input:checked + .level-face .pips i.on { background: var(--accent); }
+.scope-note { margin: -2px 0 0; }
+.custom-note { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; color: var(--muted); }
+.link { border: 0; padding: 0; background: none; color: var(--accent); cursor: pointer; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+
+/* ---------- Switches on top of a level: Time left, colour coding, Subversion ---------- */
+.extras { display: grid; gap: 4px; }
+.extra-row {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center;
+  padding: 5px 8px 5px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); cursor: pointer;
+}
+.extra-row .level-icon { display: block; width: 18px; height: 18px; }
+/* Name, then an "i" whose tooltip says what the row does. */
+.extra-text { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.extra-text strong { flex: none; }
+.info {
+  display: grid; place-items: center; flex: none; width: 15px; height: 15px; padding: 0;
+  border: 1px solid currentColor; border-radius: 50%; background: none; color: var(--muted);
+  font: italic 700 10px/1 Georgia, serif; cursor: help;
+}
+.info:hover, .info:focus-visible { color: var(--accent); }
+.info:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Fixed, so it never makes the popup taller; popup.js keeps it inside the window. */
+.tip {
+  position: fixed; z-index: 10; width: 260px; padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25); font-size: 12px; line-height: 1.4; pointer-events: none;
+}
+.tip[hidden] { display: none; }
+.tip p, .tip ul { margin: 3px 0 0; }
+.tip ul { padding-left: 16px; }
+.tip-note { color: var(--muted); }
+.extra-row.on { border-color: var(--accent); }
+.extra-row.on .level-icon { color: var(--accent); }
+.extra-row.na { cursor: default; }
+.extra-row.na :is(strong, .level-icon, .switch) { opacity: 0.5; }
+/* The "i" stays usable on a greyed-out row: its tooltip says why. */
+
+/* ---------- Preview ---------- */
+.preview { padding: 8px; gap: 6px; }
+.preview .thumb { aspect-ratio: 16 / 7; }
+
+/* ---------- This video / this channel ---------- */
+/* minmax(0, 1fr): a long title is cut short instead of widening the column. */
+.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px; }
+.ctx-head {
+  display: flex; justify-content: space-between; gap: 8px; margin: 0;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+}
+/* The right column has room to spare beside the levels and example: a full-width thumbnail
+   and the whole title (up to five lines), then the status and button on one line. */
+#video { display: grid; gap: 7px; }
+.video-thumb { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 6px; background: var(--border); }
+.video-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.channel-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--border); }
+.video-title { font-weight: 600; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.pill { flex: none; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.pill.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.pill.off { color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, transparent); }
+/* Small: an eye and "Show length" / "Hide length". */
+#reveal { gap: 5px; padding: 3px 10px 3px 8px; font-size: 12px; white-space: nowrap; }
+#reveal .level-icon { width: 15px; height: 15px; }
+.channel-name { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seg span { padding: 4px 6px; font-size: 13px; }
+/* A channel's own level: three small buttons under "Custom rules". */
+.channel-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.channel-levels label { position: relative; }
+.channel-levels input { position: absolute; opacity: 0; pointer-events: none; }
+.channel-levels span {
+  display: flex; align-items: center; justify-content: center; gap: 5px; padding: 4px 6px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--bg); cursor: pointer; font-size: 13px; font-weight: 500;
+}
+.channel-levels .level-icon { width: 15px; height: 15px; }
+.channel-levels input:checked + span { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.channel-levels input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctx p { margin: 0; }
+
+/* ---------- Channels on screen (pages with many videos) ---------- */
+.ctx-count { letter-spacing: 0; font-weight: 600; }
+/* As many rows as fit beside the left column; past that the list scrolls on its own. */
+.channel-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 420px; overflow-y: auto; }
+.ch-row {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 7px; align-items: center;
+  padding: 3px 4px 3px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
+}
+.ch-row .avatar { width: 24px; height: 24px; }
+/* Fixed columns, so a missing picture leaves a gap instead of shifting the name. */
+.ch-name { grid-column: 2; min-width: 0; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-row select { grid-column: 3; width: 124px; padding: 2px 4px; font-size: 12px; }
+.ch-row[data-rule="custom"] { border-color: var(--accent); }
+.ch-row[data-rule="custom"] select { color: var(--accent); }
+.ch-row[data-rule="never"] { border-color: var(--ok); }
+
+/* ---------- Progress bar row (a style picker where the other rows have a switch) ---------- */
+/* Video type hiding: a small gear to its settings, beside the switch. */
+.row-end { display: flex; align-items: center; gap: 8px; }
+.row-link {
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--muted); cursor: pointer;
+}
+.row-link:hover, .row-link:focus-visible { color: var(--accent); border-color: var(--accent); }
+.row-link .level-icon { width: 15px; height: 15px; }
+#bar-row { cursor: default; padding-top: 3px; padding-bottom: 3px; }
+#bar-row select { width: 118px; padding: 2px 6px; font-size: 13px; }
+/* The gear stays grey when its row is on (only the row's own icon takes the accent). */
+.extra-row.on .row-link .level-icon { color: inherit; }

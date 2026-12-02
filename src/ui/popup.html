@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Obfuscator</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="row">
+    <div class="brand">
+      <img src="../../assets/icon-128.png" alt="">
+      <div>
+        <h1>Obfuscator</h1>
+      </div>
+    </div>
+    <span class="row head-actions">
+      <button class="icon-btn" id="open-options" type="button" aria-label="All settings" title="All settings: wording, colours, subversion, rules and everything else"></button>
+      <label class="switch" title="Turn Obfuscator on or off on every site">
+        <input type="checkbox" id="enabled" aria-label="Obfuscator on, every site">
+        <span></span>
+      </label>
+    </span>
+  </header>
+
+  <!-- Two columns so everything fits in one view (browser popups can't be taller than 600px). -->
+  <main id="main">
+    <div class="col">
+      <section class="level" aria-label="Level">
+        <!-- Filled in by popup.js from shared/presets.js: Off, then least to most hidden. -->
+        <div class="levels" id="levels" role="radiogroup" aria-label="How much to hide"></div>
+        <!-- Which site this level is remembered for. -->
+        <p class="muted small scope-note" id="scope-note"></p>
+        <!-- Only when the settings no longer match a level. -->
+        <div class="custom-note small" id="custom-note" hidden>
+          <span id="custom-text"></span>
+          <button class="link" id="custom-edit" type="button" title="Change what this site shows, on the settings page">Edit</button>
+          <button class="link" id="custom-reset" type="button"></button>
+        </div>
+        <!-- Switches on top of the level. What each does is in the tooltip of its "i". -->
+        <div class="extras">
+          <label class="extra-row" id="timeleft-row">
+            <span id="timeleft-icon"></span>
+            <span class="extra-text"><strong>Time left</strong><button class="info" type="button" data-tip="timeleft-row" aria-label="About Time left">i</button></span>
+            <span class="switch"><input type="checkbox" id="showTimeLeft" aria-label="Time left"><span></span></span>
+          </label>
+          <label class="extra-row" id="color-row">
+            <span id="color-icon"></span>
+            <span class="extra-text"><strong>Colour coding</strong><button class="info" type="button" data-tip="color-row" aria-label="About Colour coding">i</button></span>
+            <span class="switch"><input type="checkbox" id="colorCode" aria-label="Colour coding"><span></span></span>
+          </label>
+          <label class="extra-row" id="decoy-row">
+            <span id="decoy-icon"></span>
+            <span class="extra-text"><strong>Subversion</strong><button class="info" type="button" data-tip="decoy-row" aria-label="About Subversion">i</button></span>
+            <span class="switch"><input type="checkbox" id="decoy" aria-label="Subversion"><span></span></span>
+          </label>
+          <div class="extra-row" id="bar-row">
+            <span id="bar-icon"></span>
+            <span class="extra-text"><strong>Progress bar</strong><button class="info" type="button" data-tip="bar-row" aria-label="About Progress bar">i</button></span>
+            <!-- Off = no bar, just the skip buttons; the rest are bar styles. -->
+            <select id="progressBar" aria-label="Progress bar">
+              <option value="off">Off</option>
+              <option value="fuzzy">Padded</option>
+              <option value="decoy">Subversion</option>
+              <option value="native">Normal</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="preview card" aria-label="Example: three thumbnails, and the player early, midway and late in a video">
+        <div class="thumbs" id="preview-thumbs"></div>
+        <div id="preview-frames"></div>
+      </section>
+      <!-- Under the example: its own switch, whatever the level ("Series length hiding" on streaming sites). -->
+      <label class="extra-row" id="playlist-row" hidden>
+        <span id="playlist-icon"></span>
+        <span class="extra-text"><strong id="playlist-name">Playlist hiding</strong><button class="info" type="button" data-tip="playlist-row" aria-label="About playlist hiding">i</button></span>
+        <span class="row-end">
+          <button class="row-link" id="playlist-settings" type="button" title="Playlist hiding settings" aria-label="Playlist hiding settings"></button>
+          <span class="switch"><input type="checkbox" id="playlistHiding" aria-labelledby="playlist-name"><span></span></span>
+        </span>
+      </label>
+    </div>
+
+    <!-- Right: what applies to the page you're on, from the narrowest scope up. -->
+    <div class="col">
+      <!-- Sites with channels (YouTube, Twitch): on top, like Time left on the left. -->
+      <label class="extra-row" id="type-row" hidden>
+        <span id="type-icon"></span>
+        <span class="extra-text"><strong>Video type hiding</strong><button class="info" type="button" data-tip="type-row" aria-label="About Video type hiding">i</button></span>
+        <span class="row-end">
+          <!-- Straight to this site's categories and title words on the settings page. -->
+          <button class="row-link" id="type-settings" type="button" title="Video type hiding settings: categories and title words" aria-label="Video type hiding settings"></button>
+          <span class="switch"><input type="checkbox" id="typeHiding" aria-label="Video type hiding"><span></span></span>
+        </span>
+      </label>
+      <section class="card ctx when-on" id="video-card" aria-labelledby="video-head">
+        <h2 class="ctx-head" id="video-head">This video</h2>
+        <!-- Thumbnail, the whole title, then whether its length is hidden and a short button. -->
+        <div id="video" hidden>
+          <img class="video-thumb" id="video-thumb" alt="" referrerpolicy="no-referrer" hidden>
+          <div class="video-title" id="video-title"></div>
+          <div class="video-foot">
+            <span class="pill" id="status"></span>
+            <button class="btn" id="reveal" type="button"></button>
+          </div>
+        </div>
+        <p class="muted small" id="no-video" hidden>No video open. Thumbnails on this page follow your rules.</p>
+        <p class="muted small" id="unsupported" hidden>Obfuscator works on YouTube, Twitch, Netflix, Prime Video and JioHotstar. Each has its own level: open one to set it here.</p>
+      </section>
+
+      <section class="card ctx when-on" id="channel-rule" aria-labelledby="channel-head" hidden>
+        <h2 class="ctx-head" id="channel-head">This channel</h2>
+        <div class="channel-who">
+          <img class="avatar" id="channel-avatar" alt="" referrerpolicy="no-referrer" hidden>
+          <div class="channel-name" id="channel-name"></div>
+        </div>
+        <div class="seg" role="radiogroup" aria-labelledby="channel-head">
+          <label><input type="radio" name="channel" value="rules"><span>Site rules</span></label>
+          <label><input type="radio" name="channel" value="custom"><span>Custom rules</span></label>
+          <label><input type="radio" name="channel" value="never"><span>Never hide</span></label>
+        </div>
+        <!-- Custom rules: how much to hide on this channel. Its videos are always hidden. -->
+        <div class="channel-levels" id="channel-levels" role="radiogroup" aria-label="Level for this channel" hidden></div>
+        <p class="muted small" id="channel-help"></p>
+      </section>
+
+      <!-- Pages with many videos (home, search, subscriptions, a channel): every channel on
+           screen, each with its own rule. Follows the page as you scroll. -->
+      <section class="card ctx when-on" id="channels-card" aria-labelledby="channels-head" hidden>
+        <h2 class="ctx-head" id="channels-head">Channels on screen<span class="ctx-count" id="channels-count"></span></h2>
+        <ul class="channel-list" id="channel-list"></ul>
+        <p class="muted small" id="channels-empty" hidden>No channels on screen. Scroll to some videos and they show up here.</p>
+      </section>
+    </div>
+  </main>
+  <!-- One tooltip, filled in and placed by popup.js for whichever "i" is hovered or focused. -->
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+
+  <script src="../shared/timestamps.js"></script>
+  <script src="../shared/abstract-time.js"></script>
+  <script src="../shared/sites.js"></script>
+  <script src="../shared/settings.js"></script>
+  <script src="../shared/presets.js"></script>
+  <script src="../shared/rules.js"></script>
+  <script src="../shared/fakebar-math.js"></script>
+  <script src="preview.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
