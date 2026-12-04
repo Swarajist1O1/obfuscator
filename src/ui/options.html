@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Obfuscator settings</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body data-view="general">
+  <header class="page-head">
+    <div class="brand">
+      <img src="../../assets/icon-128.png" alt="">
+      <div>
+        <h1>Obfuscator</h1>
+        <div class="muted">Hide how long a video is, so the runtime can't spoil the ending.</div>
+      </div>
+    </div>
+    <span class="saved muted small" id="saved" aria-live="polite"></span>
+  </header>
+
+  <!-- Two pages: General (every site) and Websites (one site at a time). -->
+  <nav class="tabs" role="tablist" aria-label="Settings pages">
+    <button type="button" role="tab" id="tab-general" data-view="general" aria-controls="main">General</button>
+    <button type="button" role="tab" id="tab-sites" data-view="sites" aria-controls="main">Websites</button>
+  </nav>
+
+  <div class="layout">
+    <aside class="side">
+      <section class="card scope-card" data-tab="sites" aria-label="Which site you are changing">
+        <label class="muted small preview-label" for="scope">Settings for</label>
+        <select id="scope">
+          <option value="youtube">YouTube</option>
+          <option value="twitch">Twitch VODs</option>
+          <option value="netflix">Netflix</option>
+          <option value="prime">Prime Video</option>
+          <option value="hotstar">JioHotstar</option>
+        </select>
+        <p class="muted small" id="scope-help"></p>
+        <button class="btn" id="scope-reset" type="button" hidden></button>
+      </section>
+      <nav class="toc" data-tab="sites" aria-label="Sections">
+        <a href="#s-level">Level</a>
+        <a href="#s-see">Advanced obfuscation</a>
+        <a href="#s-playlists" data-needs="leaks:playlists" id="playlist-nav">Playlist hiding</a>
+        <a href="#s-channels" data-needs="channels">Channel hiding</a>
+        <a href="#s-rules">Video type hiding</a>
+      </nav>
+      <nav class="toc" data-tab="general" aria-label="Sections">
+        <a href="#s-general">Where it runs</a>
+        <a href="#s-wording">Wording, colours &amp; subversion</a>
+        <a href="#s-advanced">Advanced</a>
+      </nav>
+      <section class="preview card" data-tab="sites" aria-label="Live preview">
+        <div class="row">
+          <div class="muted small preview-label">Live preview</div>
+          <span class="muted small" id="preview-level"></span>
+        </div>
+        <div class="thumbs" id="preview-thumbs"></div>
+        <div id="preview-frames"></div>
+        <p class="muted small preview-note">Sample lengths 4:12, 23:47 and 1:32:05. The three frames are the 23:47 video early on, midway and near the end.</p>
+      </section>
+    </aside>
+
+    <main id="main">
+      <!-- ============ General: every site ============ -->
+      <section id="s-general" data-tab="general">
+        <h2>Where it runs <span class="scope-chip shared" title="Shared by every site">All sites</span></h2>
+        <p class="muted">Everything on this page applies to every site. How much each website hides (its level, what you see, the progress bar, its auto rules and length leaks) is under <a href="?site=youtube" data-go-sites>Websites</a>.</p>
+        <label class="card row master-card">
+          <span><strong>Obfuscator on</strong><br><span class="muted small">Off pauses every site at once, channels with custom rules included.</span></span>
+          <span class="switch"><input type="checkbox" data-path="enabled" aria-label="Obfuscator on, every site"><span></span></span>
+        </label>
+        <div class="card list" id="sites-card">
+          <div class="muted small sites-head">Sites</div>
+          <div id="sites"></div>
+        </div>
+      </section>
+
+      <!-- ============ Websites: one site at a time ============ -->
+      <!-- The site's own on/off switch first: the same switch as its row under General. -->
+      <section id="s-site" data-tab="sites" aria-label="On or off for this site">
+        <label class="card row master-card">
+          <span><strong id="site-master-name">Obfuscator on this site</strong><br><span class="muted small" id="site-master-help"></span></span>
+          <span class="switch"><input type="checkbox" id="site-master" aria-labelledby="site-master-name"><span></span></span>
+        </label>
+      </section>
+
+      <!-- Level -->
+      <section id="s-level" data-tab="sites">
+        <h2>Obfuscation level <span class="scope-chip" data-scope-chip></span></h2>
+        <!-- First when the settings match no level; the four levels are greyed out meanwhile. -->
+        <div class="custom-note card accent-card" id="custom-note" hidden>
+          <span><strong>Custom</strong>, based on <span id="custom-base"></span>. Changed: <span id="custom-diffs"></span>.</span>
+          <button class="btn" id="custom-reset" type="button"></button>
+        </div>
+        <div class="level-cards" id="level-cards" role="radiogroup" aria-label="Obfuscation level"></div>
+        <label class="card row switch-card" id="timeleft-master">
+          <span class="switch-card-text"><span id="timeleft-icon"></span>
+            <span><strong>Time left</strong><br><span class="muted small" id="timeleft-help"></span></span></span>
+          <span class="switch"><input type="checkbox" id="showTimeLeft" data-path="display.showTimeLeft" aria-describedby="timeleft-help" aria-label="Time left"><span></span></span>
+        </label>
+        <label class="card row switch-card" id="color-master">
+          <span class="switch-card-text"><span id="color-icon"></span>
+            <span><strong>Colour coding</strong><br><span class="muted small" id="color-help"></span></span></span>
+          <span class="switch"><input type="checkbox" id="colorCode" data-path="display.colorCode" aria-describedby="color-help" aria-label="Colour coding"><span></span></span>
+        </label>
+        <label class="card row switch-card" id="decoy-master">
+          <span class="switch-card-text"><span id="decoy-icon"></span>
+            <span><strong>Subversion</strong><br><span class="muted small" id="decoy-help"></span></span></span>
+          <span class="switch"><input type="checkbox" id="decoy" data-path="display.decoy" aria-describedby="decoy-help" aria-label="Subversion"><span></span></span>
+        </label>
+        <!-- The bar: its own setting, the same at every level. The description follows the style picked. -->
+        <div class="card row switch-card" id="bar-master">
+          <span class="switch-card-text"><span id="bar-icon"></span>
+            <span><strong id="bar-name">Progress bar</strong><br><span class="muted small" id="bar-help"></span></span></span>
+          <select id="progressBar" data-path="player.progressBar" aria-labelledby="bar-name" aria-describedby="bar-help">
+            <option value="off">Off</option>
+            <option value="fuzzy" data-needs="bar:fuzzy">Padded</option>
+            <option value="decoy" data-needs="bar:decoy">Subversion</option>
+            <option value="native" data-needs="bar:native">Normal</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Advanced obfuscation settings: each style, the bar's finer points, then length leaks -->
+      <section id="s-see" data-tab="sites">
+        <h2>Advanced Obfuscation Settings <span class="scope-chip" data-scope-chip></span></h2>
+        <p class="muted">Customise the level further, one setting at a time. Most changes here make the level Custom.</p>
+        <div class="card list">
+          <div class="row">
+            <span><strong>Lengths on thumbnails</strong><br><span class="muted small example" data-example="thumbnails"></span></span>
+            <select data-path="display.thumbnails" aria-label="Lengths on thumbnails">
+              <option value="hidden">Hidden</option>
+              <option value="rounded">Rounded ("~25 min")</option>
+              <option value="vague">Words ("Long")</option>
+              <option value="exact">Clock ("23:47")</option>
+            </select>
+          </div>
+          <div class="row">
+            <span><strong>Length in the player</strong><br><span class="muted small example" data-example="playerTotal"></span></span>
+            <select data-path="display.playerTotal" aria-label="Length in the player">
+              <option value="hidden">Hidden</option>
+              <option value="rounded">Rounded ("~25 min")</option>
+              <option value="vague">Words ("Long")</option>
+              <option value="exact">Clock ("23:47")</option>
+            </select>
+          </div>
+          <div class="row">
+            <span><strong>Time left in the player</strong><br><span class="muted small example" data-example="timeLeft"></span></span>
+            <select data-path="display.timeLeft" aria-label="Time left in the player">
+              <option value="off">Off</option>
+              <option value="rounded">Rounded ("~25 min")</option>
+              <option value="vague">Words ("Long")</option>
+              <option value="acts">Acts (story shape)</option>
+              <option value="exact">Clock ("9:37 left")</option>
+            </select>
+          </div>
+          <label class="row" data-needs="player:showElapsed"><span><strong>Show elapsed time</strong><br><span class="muted small">Time watched so far never reveals the ending.</span></span>
+            <span class="switch"><input type="checkbox" data-path="player.showElapsed"><span></span></span></label>
+          <label class="row" data-needs="leaks:hoverToReveal"><span><strong>Hover a thumbnail to peek at its real length</strong><br><span class="muted small">Off = hidden lengths stay hidden.</span></span>
+            <span class="switch"><input type="checkbox" data-path="leaks.hoverToReveal"><span></span></span></label>
+          <div class="row" data-needs="player:forwardSeek"><span><strong>Clicking ahead on the bar</strong><br><span class="muted small">"Only what you've watched" means clicking past where you've been can't show you where the end is.</span></span>
+            <select data-path="player.forwardSeek" aria-label="Clicking ahead on the bar">
+              <option value="watched">Only what you've watched</option>
+              <option value="free">Anywhere (may land on the end)</option>
+            </select></div>
+          <!-- Only with the Padded bar picked (options.js). -->
+          <div class="row" id="fuzz-range" data-needs="player:fuzz"><span><strong>Padding range</strong><br><span class="muted small">How much longer the Padded bar pretends the video is.</span></span>
+            <span class="inline"><input type="number" min="1.05" max="5" step="0.05" data-path="player.fuzzMin" aria-label="Minimum padding factor"> × to
+            <input type="number" min="1.05" max="5" step="0.05" data-path="player.fuzzMax" aria-label="Maximum padding factor"> ×</span></div>
+        </div>
+        <p class="muted small" data-needs="!styles">On this site, lengths are hidden outright: the Rounded, Words and Acts styles show nothing yet, and the player's clock is hidden while a title is protected.</p>
+        <!-- Length leaks: a sub-category of its own. -->
+        <h3 class="subhead" id="s-leaks">Length leaks</h3>
+        <p class="muted" id="leaks-intro">Besides the clock, these can give a video's length or ending away.</p>
+        <div class="card list" id="leaks"></div>
+        <p class="muted" id="leaks-none" hidden>Nothing else on this site gives a length away that Obfuscator knows of.</p>
+      </section>
+
+      <!-- Playlist hiding ("Series length hiding" on Netflix, Prime Video and JioHotstar):
+           its own switch, not part of any level. Rows are added by options.js. -->
+      <section id="s-playlists" data-tab="sites" data-needs="leaks:playlists">
+        <h2><span id="playlist-title">Playlist hiding</span> <span class="scope-chip" data-scope-chip></span></h2>
+        <p class="muted" id="playlist-intro"></p>
+        <label class="card row switch-card" id="playlist-master">
+          <span class="switch-card-text"><span id="playlist-icon"></span>
+            <span><strong id="playlist-name">Playlist hiding</strong><br><span class="muted small" id="playlist-help"></span></span></span>
+          <span class="switch"><input type="checkbox" id="playlistHiding" data-path="leaks.playlists" aria-describedby="playlist-help" aria-labelledby="playlist-name"><span></span></span>
+        </label>
+        <div class="card list" id="playlist-rows"></div>
+      </section>
+
+      <!-- Channels: checked before the auto mode, so they sit above it. -->
+      <section id="s-channels" data-tab="sites" data-needs="channels">
+        <h2>Channel hiding <span class="scope-chip" data-scope-chip></span></h2>
+        <p class="muted">A channel's own rule comes first, before video type hiding and its keywords.</p>
+        <div class="grid2">
+          <div class="card">
+            <h3>Channels with custom rules</h3>
+            <p class="muted small">Every video hidden, at the level picked for the channel, even with the site Off.</p>
+            <ul class="chips" id="alwaysChannels"></ul>
+            <form class="add" data-list="alwaysChannels"><input type="text" placeholder="Channel name or @handle" aria-label="Add a channel with custom rules"><button class="btn">Add</button></form>
+          </div>
+          <div class="card">
+            <h3>Never hide these channels</h3>
+            <p class="muted small">Lengths always shown, with video type hiding on or off.</p>
+            <ul class="chips" id="neverChannels"></ul>
+            <form class="add" data-list="neverChannels"><input type="text" placeholder="Channel name or @handle" aria-label="Add channel to never-hide list"><button class="btn">Add</button></form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Video type hiding: on = the rules below decide per video (rules.mode 'auto');
+           off = every video is hidden ('always'). -->
+      <section id="s-rules" data-tab="sites">
+        <h2>Video type hiding <span class="scope-chip" data-scope-chip></span></h2>
+        <div id="rules-body">
+        <p class="muted" id="rules-intro"></p>
+        <label class="card row switch-card" id="type-master">
+          <span class="switch-card-text"><span id="type-icon"></span>
+            <span><strong>Video type hiding</strong><br><span class="muted small" id="mode-help"></span></span></span>
+          <span class="switch"><input type="checkbox" id="typeHiding" data-path="rules.mode" data-type="mode" aria-describedby="mode-help" aria-label="Video type hiding"><span></span></span>
+        </label>
+        <p class="muted auto-only">Checked top to bottom; the first match wins. Off shows the length; Rounding, Vague and Blackout hide it at that level, whatever the site's own level.</p>
+        <!-- Categories first: the site's own label for the video, then its title. -->
+        <div class="card auto-only" data-needs="categories:fixed">
+          <h3>Categories</h3>
+          <p class="muted small">The level for each of YouTube's categories. YouTube gives the category on a video's page; thumbnails go by their title.</p>
+          <table class="cats">
+            <thead><tr><th>Category</th><th>Off</th><th>Rounding</th><th>Vague</th><th>Blackout</th></tr></thead>
+            <tbody id="cats"></tbody>
+          </table>
+        </div>
+        <div class="grid2">
+          <div class="card auto-only" data-needs="categories:free">
+            <h3>Off in these categories</h3>
+            <p class="muted small">One per line, as the site spells them (on Twitch, the game or category under the title). Lengths show as normal.</p>
+            <textarea data-path="rules.ignoreCategories" data-type="lines" aria-label="Categories at Off"></textarea>
+          </div>
+          <div class="card auto-only" data-needs="categories:free">
+            <h3>Blackout in these categories</h3>
+            <p class="muted small">One per line. Checked after the Off list.</p>
+            <textarea data-path="rules.protectCategories" data-type="lines" aria-label="Categories at Blackout"></textarea>
+          </div>
+          <div class="card auto-only">
+            <h3>Off when the title contains</h3>
+            <p class="muted small">One per line. Lengths show as normal. Checked before the Blackout list, so keep these narrow.</p>
+            <textarea data-path="rules.ignoreKeywords" data-type="lines" aria-label="Title words at Off"></textarea>
+          </div>
+          <div class="card auto-only">
+            <h3>Blackout when the title contains</h3>
+            <p class="muted small">One per line. Whole words only, so "vs" won't match "canvas"; "semi final" also matches "semi-final" and "semifinal".</p>
+            <textarea data-path="rules.protectKeywords" data-type="lines" aria-label="Title words at Blackout"></textarea>
+          </div>
+        </div>
+        <div class="card auto-only row">
+          <span><strong>When nothing matches</strong></span>
+          <select data-path="rules.unsure" id="unsure" aria-label="When nothing matches">
+            <option value="protect">The site's level</option>
+            <option value="reveal">Off</option>
+            <option value="peek">Rounding</option>
+            <option value="vague">Vague</option>
+            <option value="blackout">Blackout</option>
+          </select>
+        </div>
+        <div class="row">
+          <span class="muted small" id="rules-defaults-help"></span>
+          <button class="btn" id="rules-reset" type="button">Restore suggested rules</button>
+        </div>
+        </div>
+      </section>
+
+      <!-- Wording, colours & subversion -->
+      <section id="s-wording" data-tab="general">
+        <h2>Wording, colours &amp; subversion <span class="scope-chip shared" title="Shared by every site">All sites</span></h2>
+        <p class="muted">Fine-tuning for the levels. Each card says, in brackets, which levels it changes; a Custom level uses whichever style it is set to.</p>
+
+        <div class="card list">
+          <div class="row">
+            <span><strong>Rounding</strong> <span class="for">(Rounding level)</span><br><span class="muted small example" data-example="rounding"></span></span>
+            <select data-path="display.rounding" aria-label="Rounding">
+              <option value="fine">Fine</option>
+              <option value="normal">Normal</option>
+              <option value="coarse">Coarse</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h3>Words for a video's length <span class="for">(Vague)</span></h3>
+            <p class="muted small">The first row whose limit is above the length wins.</p>
+            <div class="buckets" data-buckets="display.durationLabels" data-unit="min"></div>
+          </div>
+          <div class="card">
+            <h3>Words for time left <span class="for">(Vague)</span></h3>
+            <p class="muted small">The first row whose limit is above the time left wins.</p>
+            <div class="buckets" data-buckets="display.timeLeftLabels" data-unit="min"></div>
+          </div>
+          <div class="card">
+            <h3>Acts</h3>
+            <p class="muted small">Limits are how much of the video has played.</p>
+            <div class="buckets" data-buckets="display.acts" data-unit="%"></div>
+          </div>
+          <div class="card color-card">
+            <h3>Colours <span class="for">(Rounding and Vague)</span></h3>
+            <p class="muted small">With colour coding on, a length is tinted by which row of the words tables it falls in, first row to last, so the colour changes exactly when the word would. With Subversion on, the colour follows the wrong length.</p>
+            <div class="row">
+              <label for="scheme">Colour scheme</label>
+              <select id="scheme" data-path="display.colorScheme">
+                <option value="heat">Green to red</option>
+                <option value="heatReverse">Red to green</option>
+                <option value="viridis">Viridis (colour-blind friendly)</option>
+              </select>
+            </div>
+            <div class="legend small" id="color-legend"></div>
+          </div>
+          <div class="card decoy-card">
+            <h3>Subversion <span class="for">(Rounding and Vague with Subversion on, and the Subversion bar at any level)</span></h3>
+            <p class="muted small">With the Subversion switch on, lengths are believable but deliberately wrong: sometimes shorter, sometimes longer. Each video always gets the same wrong length. The "Subversion" bar style uses it too.</p>
+            <div class="range-field">
+              <div class="row">
+                <span id="decoy-range-label">How wrong</span>
+                <output id="decoy-range-out" for="decoy-min decoy-max"></output>
+              </div>
+              <span class="dual-range" id="decoy-range" role="group" aria-labelledby="decoy-range-label">
+                <input id="decoy-min" type="range" min="0" max="0.9" step="0.05" data-path="display.decoyMin" data-type="float" aria-label="Smallest error">
+                <input id="decoy-max" type="range" min="0" max="0.9" step="0.05" data-path="display.decoyMax" data-type="float" aria-label="Largest error">
+              </span>
+              <div class="row muted small range-scale" aria-hidden="true"><span>0%</span><span>Drag either end: smallest and largest error</span><span>90%</span></div>
+            </div>
+            <label class="row"><span>Drift while watching<br><span class="muted small">The estimate keeps being revised, so "time left" can go up.</span></span>
+              <span class="switch"><input type="checkbox" data-path="display.decoyDrift"><span></span></span></label>
+            <div class="row"><label for="drift-secs">New drift direction every (seconds)</label>
+              <input id="drift-secs" type="number" min="10" max="3600" step="10" data-path="display.decoyDriftSeconds"></div>
+            <div class="decoy-demo small" id="decoy-demo"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advanced -->
+      <section id="s-advanced" data-tab="general">
+        <h2>Advanced <span class="scope-chip shared" title="Shared by every site">All sites</span></h2>
+        <div class="card json-card">
+          <div class="row">
+            <span><strong>All settings as JSON</strong><br><span class="muted small">Edit and apply. Unknown keys are dropped and wrong types fall back to defaults.</span></span>
+            <span class="inline">
+              <button class="btn" id="json-copy" type="button">Copy</button>
+              <button class="btn" id="json-export" type="button">Export</button>
+              <label class="btn" for="json-import">Import</label>
+              <input id="json-import" type="file" accept="application/json,.json" hidden>
+            </span>
+          </div>
+          <textarea id="json" spellcheck="false" aria-label="Settings JSON"></textarea>
+          <div class="row">
+            <span class="small" id="json-status" aria-live="polite"></span>
+            <span class="inline">
+              <button class="btn" id="json-revert" type="button">Revert</button>
+              <button class="btn primary" id="json-apply" type="button">Apply</button>
+            </span>
+          </div>
+        </div>
+        <div class="row">
+          <span class="muted small">Settings sync across browsers signed in to the same profile.</span>
+          <button class="btn" id="reset">Reset everything</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../shared/timestamps.js"></script>
+  <script src="../shared/abstract-time.js"></script>
+  <script src="../shared/sites.js"></script>
+  <script src="../shared/settings.js"></script>
+  <script src="../shared/presets.js"></script>
+  <script src="../shared/rules.js"></script>
+  <script src="../shared/fakebar-math.js"></script>
+  <script src="preview.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

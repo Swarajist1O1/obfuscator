@@ -1,0 +1,209 @@
+body { padding: 32px 16px 64px; width: auto; display: block; }
+.page-head { max-width: 1120px; margin: 0 auto; }
+.layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
+.layout > main { grid-column: 1; grid-row: 1; }
+.side { grid-column: 2; grid-row: 1; position: sticky; top: 16px; display: grid; gap: 14px; }
+.toc { display: grid; gap: 2px; }
+.toc a { color: var(--muted); text-decoration: none; padding: 4px 10px; border-radius: 6px; border-left: 2px solid transparent; }
+.toc a:hover { color: var(--text); background: var(--panel); }
+.preview-note { margin: 0; }
+section { scroll-margin-top: 16px; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .side { grid-column: 1; grid-row: auto; position: static; }
+  .layout > main { grid-row: auto; }
+  .toc { display: flex; flex-wrap: wrap; gap: 4px; }
+  .toc a { border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; }
+}
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.page-head h1 { font-size: 22px; }
+.brand img { width: 40px; height: 40px; border-radius: 10px; }
+main { display: grid; gap: 36px; min-width: 0; }
+section { display: grid; gap: 12px; }
+section > p { margin: -6px 0 0; }
+h2 { font-size: 17px; }
+h3 { font-size: 14px; margin-bottom: 8px; }
+/* Which setting a tuning card is for, in brackets after its heading. */
+.for { color: var(--muted); font-size: 12px; font-weight: 400; }
+
+.list { display: grid; gap: 0; padding: 4px 14px; }
+.list > * { padding: 10px 0; }
+.list > * + * { border-top: 1px solid var(--border); }
+#sites { display: grid; }
+#sites > * + *, #leaks > * + * { border-top: 1px solid var(--border); }
+#sites .row { padding: 10px 0; }
+.row > span:first-child { min-width: 0; }
+.inline { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.inline input { width: 72px; }
+input[type="number"] { width: 90px; }
+#steps { width: 160px; }
+.note { margin: 0; }
+
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.chips { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
+.chips li { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
+.chips li button { border: 0; background: none; cursor: pointer; width: 20px; height: 20px; border-radius: 50%; color: var(--muted); }
+.chips .chip-level { padding: 1px 4px; font-size: 12px; border-radius: 999px; }
+.chips li button:hover { background: var(--panel); color: var(--text); }
+.chips .empty { color: var(--muted); font-size: 12px; border: 0; background: none; padding: 4px 0; }
+.add { display: flex; gap: 6px; }
+.add input { flex: 1; min-width: 0; }
+
+.cats { width: 100%; border-collapse: collapse; }
+.cats th, .cats td { padding: 6px 4px; text-align: center; }
+.cats th:first-child, .cats td:first-child { text-align: left; }
+.cats tbody tr + tr td { border-top: 1px solid var(--border); }
+.cats input { accent-color: var(--accent); }
+.saved { transition: opacity 0.3s; }
+
+@media (max-width: 560px) {
+  .row { flex-wrap: wrap; }
+}
+
+/* ---------- Level cards ---------- */
+.level-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.level-card { position: relative; display: flex; }
+.level-card input { position: absolute; opacity: 0; pointer-events: none; }
+.level-card-face {
+  flex: 1; display: grid; align-content: start; gap: 6px; padding: 12px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.level-card-face:hover { border-color: var(--muted); }
+/* Custom: no level matches, so all four are greyed out (picking one still applies it). */
+.level-cards.custom .level-card-face { opacity: 0.5; transition: opacity 0.12s, border-color 0.12s; }
+.level-cards.custom .level-card-face:hover { opacity: 0.85; }
+.custom-note.accent-card { border-color: var(--accent); margin-bottom: 12px; }
+/* The site's own switch is off: its settings don't apply, so they're greyed out. */
+:is(#s-level, #s-see, #s-playlists, #s-channels, #s-rules) { transition: opacity 0.15s; }
+body.site-off :is(#s-level, #s-see, #s-playlists, #s-channels, #s-rules) { opacity: 0.4; }
+.level-card input:checked + .level-card-face {
+  border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset;
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+.level-card input:focus-visible + .level-card-face { outline: 2px solid var(--accent); outline-offset: 2px; }
+.level-card-top { display: flex; align-items: center; gap: 8px; }
+.level-card-top .pips { margin-left: auto; }
+.level-card input:checked + .level-card-face .level-icon { color: var(--accent); }
+.level-card input:checked + .level-card-face .pips i.on { background: var(--accent); }
+.level-card-tag { font-weight: 500; }
+.level-card .small { line-height: 1.4; }
+.custom-note { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sites-head { text-transform: uppercase; letter-spacing: 0.06em; font-size: 10px; font-weight: 600; padding-bottom: 0 !important; }
+#sites-card { padding-top: 10px; }
+#sites-card > #sites { border-top: 0; padding-top: 0; }
+
+/* ---------- Examples ---------- */
+.example { white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+select { max-width: 240px; }
+
+/* ---------- Bucket editors ---------- */
+.buckets { display: grid; gap: 6px; }
+.bucket { display: grid; grid-template-columns: auto 92px auto minmax(0, 1fr) 28px; gap: 6px; align-items: center; }
+.bucket input[type="number"] { width: 100%; }
+.bucket input[type="text"] { width: 100%; min-width: 0; }
+.icon-btn { border: 0; background: none; cursor: pointer; width: 28px; height: 28px; border-radius: 50%; color: var(--muted); font-size: 16px; }
+.icon-btn:hover { background: var(--bg); color: var(--text); }
+.add-row { justify-self: start; margin-top: 4px; }
+
+/* ---------- Decoys ---------- */
+.decoy-card { display: grid; gap: 10px; align-content: start; }
+.decoy-card h3, .decoy-card > p { margin: 0; }
+.decoy-card output { font-variant-numeric: tabular-nums; font-weight: 500; }
+.range-field { display: grid; gap: 4px; }
+/* Two range inputs on one track: only the handles take the pointer, so both can be dragged. */
+.dual-range { position: relative; display: block; width: 100%; height: 24px; --lo: 0.15; --hi: 0.5; }
+.dual-range::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px; translate: 0 -50%; border-radius: 2px;
+  --a: calc(8px + (100% - 16px) * var(--lo)); --b: calc(8px + (100% - 16px) * var(--hi));
+  background: linear-gradient(to right, var(--border) var(--a), var(--accent) var(--a), var(--accent) var(--b), var(--border) var(--b));
+}
+.dual-range input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0;
+  background: none; pointer-events: none; -webkit-appearance: none; appearance: none;
+}
+.dual-range input::-webkit-slider-runnable-track { height: 4px; background: none; }
+.dual-range input::-moz-range-track { height: 4px; background: none; }
+.dual-range input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; pointer-events: auto; cursor: grab;
+  width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--accent); border: 2px solid var(--panel);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.dual-range input::-moz-range-thumb {
+  pointer-events: auto; cursor: grab; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--accent);
+}
+.dual-range input:focus-visible { outline: none; }
+.dual-range input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); }
+.dual-range input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); }
+
+/* ---------- Colours ---------- */
+.color-card { display: grid; gap: 10px; align-content: start; }
+.color-card h3, .color-card > p { margin: 0; }
+.legend { display: grid; gap: 6px; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.legend-row > span:first-child { min-width: 62px; color: var(--muted); }
+.legend .pill { font-weight: 600; }
+.decoy-demo { display: grid; gap: 4px; padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px dashed var(--border); font-variant-numeric: tabular-nums; }
+
+/* ---------- JSON ---------- */
+.json-card { display: grid; gap: 10px; }
+#json { min-height: 320px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; white-space: pre; }
+#json-status.bad { color: var(--accent); }
+label.btn { cursor: pointer; }
+
+/* ---------- Switches on top of a level: Time left, colour coding, Subversion ---------- */
+.switch-card { cursor: pointer; }
+.switch-card-text { display: flex; align-items: center; gap: 12px; }
+.switch-card.on { border-color: var(--accent); }
+.switch-card.on .level-icon { color: var(--accent); }
+.switch-card.na { cursor: default; }
+.switch-card.na :is(strong, .level-icon, .switch) { opacity: 0.5; }
+/* The progress bar's card has a menu in place of a switch. */
+#bar-master { cursor: default; }
+#bar-master select { flex: none; }
+/* A sub-category inside a section (Length leaks under Advanced Obfuscation Settings). */
+.subhead { margin: 12px 0 0; font-size: 15px; }
+
+/* ---------- Which site (per-site settings) ---------- */
+.scope-card { display: grid; gap: 6px; padding: 12px; }
+.scope-card select { max-width: none; width: 100%; }
+.scope-card p { margin: 0; line-height: 1.4; }
+.scope-card .btn { justify-self: start; }
+.scope-chip {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; vertical-align: 3px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+  background: color-mix(in srgb, var(--accent) 15%, var(--panel)); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.scope-chip.shared { background: var(--panel); color: var(--muted); border-color: var(--border); }
+
+/* ---------- Pages: General and Websites ---------- */
+body[data-view="general"] [data-tab="sites"],
+body[data-view="sites"] [data-tab="general"] { display: none !important; }
+.tabs {
+  max-width: 1120px; margin: -8px auto 28px; display: flex; gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.tabs button {
+  appearance: none; border: 0; background: none; cursor: pointer; font: inherit; font-size: 14px; font-weight: 500;
+  color: var(--muted); padding: 8px 14px; margin-bottom: -1px; border-bottom: 2px solid transparent;
+}
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px 6px 0 0; }
+.master-card { cursor: pointer; }
+.site-row-end { display: inline-flex; align-items: center; gap: 12px; }
+.site-link { border: 0; background: none; padding: 2px 4px; cursor: pointer; font: inherit; font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.site-link:hover { color: var(--text); }
+
+/* Parts a site doesn't have (see data-needs in options.js and shared/sites.js). */
+[data-needs][hidden] { display: none !important; }
+/* Video type hiding off hides everything, so the per-video rules have nothing to do. */
+#rules-body.always .auto-only { opacity: 0.55; }
+/* Cards in the rules are a stack: the categories, the title lists, the fallback. */
+#rules-body > .card, #rules-body > .grid2 { margin-bottom: 12px; }
+/* Playlists: a heading, then rows divided like any other list (the wrapper is only for options.js). */
+/* Playlist hiding off: its settings are kept, greyed out (and still editable). */
+#playlist-rows { margin-top: 12px; transition: opacity 0.15s; }
+#playlist-rows.off { opacity: 0.55; }
