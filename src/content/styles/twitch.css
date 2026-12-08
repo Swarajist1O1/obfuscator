@@ -1,0 +1,114 @@
+/* Twitch VODs (experimental). Flags on <html> are documented at the top of content/core.js. */
+
+/* ---------- Player clock ---------- */
+:is(.obf-pending, .obf-hide-total) .vod-seekbar-time-labels [data-a-target="player-seekbar-duration"],
+.obf-hide-elapsed .vod-seekbar-time-labels [data-a-target="player-seekbar-current-time"] {
+  display: none !important;
+}
+/* Our stand-in total / time left (content/timeinfo.js). It takes Twitch's own text classes. */
+.vod-seekbar-time-labels .obf-time-info {
+  white-space: nowrap;
+}
+.vod-seekbar-time-labels .obf-time-left:not([data-obf-pill]) {
+  opacity: 0.85;
+}
+.vod-seekbar-time-labels .obf-time-info [data-obf-pill] {
+  padding: 0 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* ---------- Native seek bar ---------- */
+/* Hide what's inside it (chapter segments, the hover preview); our track is appended inside. */
+:is(.obf-pending, .obf-bar-fuzzy, .obf-bar-decoy, .obf-bar-hidden) [data-a-target="player-seekbar"] > :not(.obf-track) {
+  visibility: hidden !important;
+}
+.obf-bar-hidden [data-a-target="player-seekbar"] {
+  pointer-events: none !important;
+}
+[data-a-target="player-seekbar"] > .obf-track {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+/* Hover preview over the bar: a frame and the time at that point. Our track takes the pointer
+   first, so it shouldn't appear; if it does, it's hidden. It has no name of its own: a div
+   placed by inline margin, around the frame (data-test-selector) and the time. */
+:is(.obf-pending, .obf-bar-fuzzy, .obf-bar-decoy, .obf-bar-hidden) [data-a-target="player-controls"] :is(
+    div[style*="margin-inline-start"][style*="pointer-events: none"],
+    [data-test-selector="vod-seekbar-preview-overlay-preview-image"]
+  ) {
+  display: none !important;
+}
+:root.obf-site-twitch { /* the track, and the bar toggle in the skip buttons */
+  --obf-accent: #9147ff;
+}
+.player-controls__left-control-group > .obf-skip-group {
+  margin-left: 6px;
+}
+.player-controls__left-control-group .obf-skip {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+}
+.player-controls__left-control-group .obf-icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- Chapters ---------- */
+/* The chapter button and its list ("Galactic Glitch · 38 minutes 29 seconds left"). */
+:is(.obf-pending, .obf-p-chapters) .player-controls__left-control-group > :has(.chapter-select-button__chapters) {
+  display: none !important;
+}
+/* Cards: the "Chapters 6" button, which lists each game with its length. */
+.obf-tw-card-chapters.obf-on article:not([data-obf-item="reveal"]) .preview-card-game-balloon,
+.obf-tw-card-chapters.obf-own article[data-obf-item="protect"] .preview-card-game-balloon {
+  display: none !important;
+}
+
+/* ---------- Thumbnails ---------- */
+/* Until a thumbnail has been looked at (a moment), none of its stats show: one is the length. */
+:is(.obf-pending, .obf-thumbs, .obf-own) :is(
+    [data-a-target="preview-card-image-link"][href*="/videos/"],
+    .search-result-card__img-wrapper
+  ):not([data-obf-scanned]) .tw-media-card-stat {
+  opacity: 0 !important;
+}
+/* Site off, but some channels have custom rules (core: obf-own): only their VODs' lengths
+   are hidden. */
+.obf-own :is(article, [data-a-target="search-result-video"]):is([data-obf-item="protect"], :not([data-obf-item])) [data-obf-dur] {
+  opacity: 0 !important;
+}
+/* Watched bar on thumbnails (signed in): how far you got. */
+.obf-thumb-progress :is([data-a-target="preview-card-image-link"][href*="/videos/"], .search-result-card__img-wrapper) :is(.tw-progress-bar, [role="progressbar"]):not([data-obf-item="reveal"] *),
+/* Site off: on the VODs of channels with custom rules at Vague or Blackout (Rounding shows it). */
+.obf-own :is(article, [data-a-target="search-result-video"])[data-obf-item="protect"]:is([data-obf-level="vague"], [data-obf-level="blackout"]) :is(.tw-progress-bar, [role="progressbar"]) {
+  display: none !important;
+}
+
+/* Stand-in badges (twitch.js#renderBadges): a text-less copy of Twitch's, labelled by CSS.
+   Shown and hidden with visibility, so the copy keeps Twitch's own display and position. */
+.obf-tw-badge {
+  visibility: hidden !important;
+  pointer-events: none;
+}
+.obf-tw-face::after {
+  content: attr(data-label);
+}
+.obf-tw-face[data-tint] {
+  font-weight: 600;
+}
+.obf-thumb-sub .obf-tw-badge:not([data-obf-item="reveal"] *),
+/* A channel with its own level gets a badge even where the site's level draws none. */
+.obf-thumbs [data-obf-level] .obf-tw-badge:not([data-obf-item="reveal"] *),
+.obf-own .obf-tw-badge:not([data-obf-item="reveal"] *) {
+  visibility: visible !important;
+}
+/* Hover-to-reveal: the real length while the pointer is over the thumbnail. */
+.obf-hover-reveal :is([data-a-target="preview-card-image-link"], .search-result-card__img-wrapper):hover [data-obf-dur] {
+  opacity: 1 !important;
+}
+.obf-hover-reveal :is([data-a-target="preview-card-image-link"], .search-result-card__img-wrapper):hover .obf-tw-badge {
+  visibility: hidden !important;
+}
