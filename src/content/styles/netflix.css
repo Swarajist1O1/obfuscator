@@ -1,0 +1,124 @@
+/* Netflix (experimental). The player's selectors are data-uia attributes; re-check them when
+   Netflix redesigns (dev/live-netflix.mjs covers the signed-out pages, not the player). */
+
+/* ---------- Player: time remaining and timeline ---------- */
+/* Netflix's only clock is the time remaining: as good as the total. Ours goes after it. */
+:is(.obf-pending, .obf-protect) .watch-video [data-uia="controls-time-remaining"] {
+  display: none !important;
+}
+.obf-site-netflix .watch-video .obf-time-info {
+  flex: none;
+  align-self: center;
+  margin-left: 0.75em;
+  white-space: nowrap;
+  color: #fff;
+  line-height: 1.4;
+}
+/* The timeline gives way so our (wider) clock fits in the row. */
+.obf-protect .watch-video [data-obf-nf-timeline-box] {
+  min-width: 0 !important;
+  flex-shrink: 1 !important;
+}
+.obf-site-netflix .obf-time-info [data-obf-pill] {
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+/* Bar switched off (or no way to seek): no timeline, and no hover preview of where you'd land. */
+:is(.obf-pending, .obf-bar-hidden) .watch-video :is([data-uia="timeline"], [data-uia="timeline-bar"], [data-uia="timeline-knob"]) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+/* Our bar in the timeline's place: Netflix's own stays for its layout, unseen and untouchable. */
+:is(.obf-bar-fuzzy, .obf-bar-decoy) .watch-video [data-uia="timeline"] {
+  position: relative !important;
+}
+:is(.obf-bar-fuzzy, .obf-bar-decoy) .watch-video [data-uia="timeline"] > :not(.obf-track) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.obf-site-netflix [data-uia="timeline"] > .obf-track {
+  position: absolute;
+  inset: 0;
+  visibility: visible;
+}
+:root.obf-site-netflix { /* the track, and the bar toggle in the skip buttons */
+  --obf-accent: #e50914;
+}
+
+/* Skip buttons sized like Netflix's own, which grow with the window. */
+.obf-site-netflix .watch-video .obf-skip-group {
+  height: auto;
+  align-self: center;
+  margin: 0 0.5em;
+}
+.obf-site-netflix .watch-video .obf-skip {
+  width: clamp(40px, 3.4vw, 72px);
+  height: clamp(40px, 3.4vw, 72px);
+}
+.obf-site-netflix .watch-video .obf-icon {
+  width: 78%;
+  height: 78%;
+}
+
+/* ---------- Cards: runtimes ---------- */
+/* Runtimes Netflix marks itself, hidden before the scan finds them by their text. */
+:is(.obf-pending, .obf-thumbs) [data-uia="video-card-container"]:not([data-obf-scanned]) [data-uia="playable-runtime"],
+:is(.obf-pending, .obf-thumbs) [data-uia="episode-card"]:not([data-obf-scanned]) img ~ span,
+:is(.obf-pending, .obf-thumbs) :is(.previewModal--container, .titleCardList--container):not([data-obf-scanned]) .duration {
+  opacity: 0 !important;
+}
+/* A revealed card inside a protected one (an extra in a series' modal) shows; a protected
+   one inside a revealed one stays hidden. */
+.obf-thumbs [data-obf-item="reveal"] [data-obf-item="protect"] [data-obf-dur] {
+  opacity: 0 !important;
+}
+
+/* ---------- A series' size (content/series.js; the rest is in common.css) ---------- */
+/* Before the scan has looked at them: the facts, the season picker, and each episode
+   (a newly picked season's list is drawn before it is cut short). */
+:is(.obf-pending, .obf-thumbs) :is([data-uia="metadata"], [data-uia="season-selector"], [data-uia="episode-card"]):not([data-obf-scanned]),
+:is(.obf-pending, .obf-thumbs) :is([data-uia="season-selector"], .episodeSelector) :is(ul, [role="menu"], [role="listbox"]):not([data-obf-scanned]) {
+  visibility: hidden !important;
+}
+/* Netflix draws the rest of a list when its arrow is pressed: until looked at, those take no
+   room (they would open a gap and then close it). */
+:is(.obf-pending, .obf-thumbs) .episodeSelector .titleCardList--container:not([data-obf-scanned]) {
+  display: none !important;
+}
+.obf-site-netflix .obf-series-note {
+  font-family: "Netflix Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Watched bars: how far you got. On cards, in the modal and in the player's episode list. */
+.obf-thumb-progress :is([data-uia="episode-card"], [data-uia="video-card-container"], .titleCardList--container, .title-card-container, .previewModal--container, .watch-video [data-uia*="episode"])
+  :is(.progress, .progress-bar, [role="progressbar"], [data-uia*="progress"]):not([data-obf-item="reveal"] *) {
+  display: none !important;
+}
+
+/* Stand-in badges (core.renderStandIns): a text-less copy of Netflix's, labelled by CSS.
+   Shown and hidden with visibility, so the copy keeps Netflix's own place and look. */
+.obf-nf-badge {
+  visibility: hidden !important;
+  pointer-events: none;
+}
+.obf-nf-face::after {
+  content: attr(data-label);
+}
+.obf-nf-face[data-tint] {
+  font-weight: 600;
+  padding: 0 0.4em;
+  border-radius: 0.25em;
+}
+.obf-thumb-sub .obf-nf-badge:not([data-obf-item="reveal"] *),
+.obf-thumb-sub [data-obf-item="reveal"] [data-obf-item="protect"] .obf-nf-badge {
+  visibility: visible !important;
+}
+/* Hover-to-reveal: the real runtime while the pointer is over the card. Not the modals: the
+   pointer is always over the one you have open. */
+.obf-hover-reveal :is([data-uia="episode-card"], [data-uia="video-card-container"], .titleCardList--container, .title-card-container):hover [data-obf-dur] {
+  opacity: 1 !important;
+}
+.obf-hover-reveal :is([data-uia="episode-card"], [data-uia="video-card-container"], .titleCardList--container, .title-card-container):hover .obf-nf-badge {
+  visibility: hidden !important;
+}

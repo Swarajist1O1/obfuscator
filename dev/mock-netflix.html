@@ -1,0 +1,170 @@
+<!doctype html>
+<!--
+  Stand-in for Netflix's signed-in pages, which need an account (dev/live-netflix.mjs serves
+  it in place of https://www.netflix.com/watch/* and /browse). The markup follows Netflix's
+  as far as we know it (data-uia attributes, previewModal / titleCard class names); the
+  player API is the one Firefox's picture-in-picture uses. ?noapi leaves the API out.
+  Only checks our logic against that markup: a Netflix redesign won't show up here.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Netflix</title>
+<style>
+  body { margin: 0; background: #141414; color: #fff; font: 16px system-ui, sans-serif; }
+  .watch-video { position: relative; width: 1200px; height: 680px; background: #000; }
+  .controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 24px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  /* Like Netflix: the time remaining sits in a box sized for "42:18". */
+  .tl-box { flex: 1 1 auto; width: calc(100% - 4em); }
+  .rem-box { flex: none; width: 4em; text-align: right; }
+  [data-uia="timeline"] { flex: 1; height: 24px; display: flex; align-items: center; cursor: pointer; }
+  [data-uia="timeline-bar"] { position: relative; width: 100%; height: 4px; background: #5a5a5a; }
+  [data-uia="timeline-bar"] .red { position: absolute; left: 0; top: 0; bottom: 0; background: #e50914; width: 0; }
+  [data-uia="timeline-knob"] { position: absolute; top: -6px; width: 16px; height: 16px; border-radius: 50%; background: #e50914; border: 0; }
+  .trickplay { position: absolute; bottom: 40px; padding: 4px; background: #222; }
+  button { width: 48px; height: 48px; background: none; border: 0; color: #fff; }
+  .titles { display: flex; gap: 8px; margin-left: 24px; }
+  .title-card-container, .titleCardList--container { position: relative; display: inline-block; width: 240px; margin: 8px; }
+  .episodeSelector .episode-item { display: block; width: auto; margin: 0; padding: 16px; border-bottom: 1px solid #404040; }
+  .section-divider { text-align: center; border-top: 2px solid #404040; }
+  .previewModal--container { width: 850px; margin: 16px; background: #181818; padding: 16px; }
+  .progress-bar { display: block; height: 3px; background: #5a5a5a; }
+  .progress-completed { display: block; height: 3px; background: #e50914; width: 40%; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+  const page = location.pathname.startsWith('/watch/') ? 'watch' : 'browse';
+  const app = document.getElementById('app');
+
+  if (page === 'watch') {
+    const title = new URLSearchParams(location.search).get('title') || 'Stranger Things|E3|Chapter Three: Holly, Jolly';
+    app.innerHTML = `
+      <div class="watch-video" data-uia="watch-video">
+        <div class="watch-video--player-view" data-uia="player">
+          <div data-videoid="${location.pathname.split('/')[2]}"><video muted></video></div>
+        </div>
+      </div>`;
+    const controls = () => {
+      const c = document.createElement('div');
+      c.className = 'controls watch-video--bottom-controls-container';
+      c.setAttribute('data-uia', 'controls-standard');
+      const parts = title.split('|');
+      c.innerHTML = `
+        <div class="row">
+          <div class="tl-box"><div data-uia="timeline"><div data-uia="timeline-bar"><div class="red"></div><button data-uia="timeline-knob"></button></div></div></div>
+          <div class="rem-box"><span data-uia="controls-time-remaining" class="ltr-1qtcbde">4:59</span></div>
+        </div>
+        <div class="row">
+          <div class="medium"><button data-uia="control-play-pause-pause">⏸</button></div>
+          <div class="spacer"></div>
+          <div class="medium"><button data-uia="control-back10">⟲</button></div>
+          <div class="spacer"></div>
+          <div class="medium"><button data-uia="control-forward10">⟳</button></div>
+          <div class="spacer"></div>
+          <div class="medium"><button data-uia="control-volume-high">🔊</button></div>
+          <div data-uia="video-title">${parts.length > 1 ? `<h4>${parts[0]}</h4>` + parts.slice(1).map((p) => `<span>${p}</span>`).join('') : parts[0]}</div>
+          <div class="medium"><button data-uia="control-episodes">☰</button></div>
+        </div>`;
+      // Netflix's hover preview over its timeline: shows the time you'd land on.
+      const tl = c.querySelector('[data-uia="timeline"]');
+      tl.addEventListener('mousemove', (e) => {
+        let tip = c.querySelector('.trickplay');
+        if (!tip) c.appendChild((tip = Object.assign(document.createElement('div'), { className: 'trickplay' })));
+        window.trickplayShown = (window.trickplayShown || 0) + 1;
+        tip.textContent = '1:23:45';
+      });
+      tl.addEventListener('mousedown', () => (window.timelineClicks = (window.timelineClicks || 0) + 1));
+      return c;
+    };
+    const view = document.querySelector('.watch-video--player-view');
+    view.appendChild(controls());
+    // Netflix takes its controls off the page while you watch, and builds new ones later.
+    window.hideControls = () => view.querySelector('[data-uia="controls-standard"]')?.remove();
+    window.showControls = () => view.querySelector('[data-uia="controls-standard"]') || view.appendChild(controls());
+
+    // A 300 s silent WAV, so the <video> has a real length and plays.
+    const rate = 8000, secs = 300, n = rate * secs;
+    const buf = new ArrayBuffer(44 + n), dv = new DataView(buf);
+    const str = (o, s) => [...s].forEach((ch, i) => dv.setUint8(o + i, ch.charCodeAt(0)));
+    str(0, 'RIFF'); dv.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+    str(36, 'data'); dv.setUint32(40, n, true); new Uint8Array(buf, 44).fill(128);
+    const video = document.querySelector('video');
+    video.src = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+
+    // Netflix's player API (milliseconds). Seeks through it are recorded.
+    window.seeks = [];
+    if (!/[?&]noapi\b/.test(location.search)) {
+      const watch = {
+        seek: (ms) => { window.seeks.push(ms); video.currentTime = ms / 1000; },
+        getCurrentTime: () => video.currentTime * 1000,
+        getDuration: () => (Number.isFinite(video.duration) ? video.duration * 1000 : NaN),
+      };
+      const preview = { seek: () => { window.previewSeeks = (window.previewSeeks || 0) + 1; }, getDuration: () => 60000 };
+      window.netflix = { appContext: { state: { playerApp: { getAPI: () => ({ videoPlayer: {
+        getAllPlayerSessionIds: () => ['motion-billboard-1', 'watch-1'],
+        getVideoPlayerBySessionId: (id) => (id === 'watch-1' ? watch : id === 'motion-billboard-1' ? preview : null),
+      } }) } } } };
+    }
+  } else {
+    // Browse: a row of cards and an open details modal for a series, with its episodes and
+    // a trailer; a hover card for a film you're part way through.
+    app.innerHTML = `
+      <div class="titles">
+        <div class="title-card-container" id="card-film"><div class="title-card"><a aria-label="Red Notice" href="/watch/81161626"><img alt="Red Notice"><p class="fallback-text">Red Notice</p></a>
+          <div class="progress"><span class="progress-bar"><span class="progress-completed"></span></span></div></div></div>
+      </div>
+      <div class="previewModal--container mini-modal" id="mini">
+        <img class="previewModal--player-titleTreatment-logo" alt="Red Notice">
+        <div class="videoMetadata--container"><div class="videoMetadata--second-line"><span class="maturity-rating">13+</span><span class="duration" id="mini-duration">1h 58m</span></div></div>
+        <div class="progress"><span class="progress-bar"><span class="progress-completed"></span></span><span class="summary" id="mini-summary">34 of 118m</span></div>
+      </div>
+      <div class="previewModal--container detail-modal" id="modal">
+        <img class="previewModal--player-titleTreatment-logo" alt="Stranger Things">
+        <div class="videoMetadata--second-line"><span class="duration" id="modal-seasons">5 Seasons</span></div>
+        <div class="episodeSelector">
+          <div class="episodeSelector-header"><h3>Episodes</h3>
+            <div class="episodeSelector-dropdown">
+              <button class="dropdown-toggle" aria-haspopup="true" data-uia="dropdown-toggle" id="season-toggle">Season 1</button>
+              <ul class="dropdown-menu" role="menu" id="season-menu">${[8, 9, 8, 9, 9].map((n, i) => `
+                <li role="menuitem" class="sub-menu-item${i ? '' : ' selected'}" id="season-${i + 1}">${
+                  i < 2 ? `Season ${i + 1} <span class="episode-count" id="season-${i + 1}-count">(${n} Episodes)</span>` : `Season ${i + 1} (${n} Episodes)`}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+          <div class="episodeSelector-container" id="episode-list"></div>
+        </div>
+        <div class="trailersAndMore--container">
+          <div class="titleCardList--container" id="trailer"><div class="titleCard-imageWrapper"><img alt=""></div>
+            <div class="titleCard-title"><span class="titleCard-title_text">Season 5 Trailer</span><span><span class="duration ellipsized" id="trailer-duration">2m 31s</span></span></div></div>
+        </div>
+      </div>`;
+    // Like Netflix: the first 10 episodes, then an arrow that draws the rest.
+    const EPISODES = [
+      ['Chapter One: The Vanishing of Will Byers', '49m', 100],
+      ['Chapter Two: The Weirdo on Maple Street', '56m', 40],
+      ['Chapter Three: Holly, Jolly', '52m'], ['Chapter Four: The Body', '51m'], ['Chapter Five: The Flea and the Acrobat', '53m'],
+      ['Chapter Six: The Monster', '47m'], ['Chapter Seven: The Bathtub', '42m'], ['Chapter Eight: The Upside Down', '55m'],
+      ['Chapter Nine', '50m'], ['Chapter Ten', '50m'], ['Chapter Eleven', '50m'], ['Chapter Twelve', '50m'], ['Chapter Thirteen', '50m'], ['Chapter Fourteen', '1h 2m'],
+    ];
+    const drawEpisodes = (expanded) => {
+      const list = document.getElementById('episode-list');
+      list.innerHTML = EPISODES.slice(0, expanded ? EPISODES.length : 10).map(([t, d, w], i) => `
+        <div class="titleCardList--container episode-item" id="ep${i + 1}"><div class="titleCard-title_index">${i + 1}</div><div class="titleCard-imageWrapper"><img alt="">${
+          w ? `<div class="progress titleCard-progress"><span class="progress-bar"><span class="progress-completed" style="width: ${w}%;"></span></span></div>` : ''}</div>
+          <div class="titleCard-title"><span class="titleCard-title_text">${t}</span><span><span class="duration ellipsized" id="ep${i + 1}-duration">${d}</span></span></div></div>`).join('') + `
+        <div class="section-divider ${expanded ? 'expanded' : 'collapsed'}" id="expander"><button type="button" data-uia="section-expand" aria-label="${expanded ? 'collapse' : 'expand'} section">${expanded ? '⌃' : '⌄'}</button></div>`;
+      list.querySelector('#expander button').addEventListener('click', () => {
+        window.expandClicks = (window.expandClicks || 0) + 1;
+        setTimeout(() => drawEpisodes(!expanded), 50); // Netflix draws it a moment later
+      });
+    };
+    drawEpisodes(false);
+  }
+</script>
+</body>
+</html>
