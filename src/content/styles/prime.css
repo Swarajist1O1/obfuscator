@@ -1,0 +1,124 @@
+/* Prime Video (experimental). Class names are hashed: these lean on ids and data-testid
+   attributes; re-check them when Prime redesigns (dev/live-prime.mjs). */
+
+/* ---------- Player: elapsed time, time remaining and seek bar ---------- */
+/* Prime's time remaining gives the length away (with the elapsed time beside it). Ours goes after it. */
+:is(.obf-pending, .obf-protect) #dv-web-player #atvwebplayersdk-time-remaining-indicator,
+.obf-hide-elapsed #dv-web-player #atvwebplayersdk-time-indicator {
+  display: none !important;
+}
+.obf-site-prime #dv-web-player .obf-time-info {
+  flex: none;
+  align-self: center;
+  margin-left: 0.75em;
+  white-space: nowrap;
+  color: #fff;
+}
+.obf-site-prime .obf-time-info [data-obf-pill] {
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+/* The bar gives way so our (wider) clock fits in the row. */
+.obf-protect #dv-web-player [data-obf-pv-seek] {
+  min-width: 0 !important;
+  flex-shrink: 1 !important;
+}
+
+/* The seek bar's box: the input, its fill and handle, and the hover preview of where you'd
+   land. Prime draws it anew each time its controls come back, so it's also found by its place
+   (after the elapsed time) before ours is mounted in it. Hidden (and untouchable) unless the
+   bar is Normal; our track goes in its place. */
+:is(.obf-pending, .obf-bar-hidden, .obf-bar-fuzzy, .obf-bar-decoy) #dv-web-player :is([data-obf-pv-seek], #atvwebplayersdk-time-indicator + div) > :not(.obf-track) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#dv-web-player [data-obf-pv-seek] {
+  position: relative !important;
+}
+#dv-web-player [data-obf-pv-seek] > .obf-track {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+:root.obf-site-prime { /* the track, and the bar toggle in the skip buttons */
+  --obf-accent: #1a98ff;
+}
+
+/* Skip buttons next to Prime's own ±10s ones, about their size. */
+.obf-site-prime #dv-web-player .obf-skip-group {
+  height: auto;
+  align-self: center;
+  margin: 0 0.5em;
+}
+/* --obf-pv-skip / --obf-pv-icon are measured off Prime's own buttons (prime.js). */
+.obf-site-prime #dv-web-player .obf-skip {
+  width: var(--obf-pv-skip, clamp(36px, 3vw, 56px));
+  height: var(--obf-pv-skip, clamp(36px, 3vw, 56px));
+}
+.obf-site-prime #dv-web-player .obf-icon {
+  width: var(--obf-pv-icon, 60%);
+  height: var(--obf-pv-icon, 60%);
+}
+
+/* ---------- Pages and cards: runtimes ---------- */
+/* Runtimes Prime marks itself, hidden before the scan has looked at them. */
+:is(.obf-pending, .obf-thumbs) :is(
+    [data-testid="atf-component-next-gen"],
+    #tab-content-details,
+    li[data-testid="episode-list-item"],
+    article[data-testid]
+  ):not([data-obf-scanned]) :is([data-automation-id="runtime-badge"], [data-testid="episode-runtime"], [data-testid="runtime"]) {
+  opacity: 0 !important;
+}
+/* A revealed card inside a protected one shows; a protected one inside a revealed one stays hidden. */
+.obf-thumbs [data-obf-item="reveal"] [data-obf-item="protect"] [data-obf-dur] {
+  opacity: 0 !important;
+}
+
+/* ---------- A series' size (content/series.js; the rest is in common.css) ---------- */
+/* Before the scan has looked at them: "2 seasons" (among the badges by the title), the season
+   picker, "5 episodes" and each episode (a season's page draws its list before it is cut short). */
+:is(.obf-pending, .obf-thumbs) [data-testid="atf-component-next-gen"]:not([data-obf-scanned]) span[role="img"],
+:is(.obf-pending, .obf-thumbs) :is(
+    [data-testid="dp-atf-badges"],
+    [data-testid="dp-season-selector"],
+    #tab-content-episodes,
+    li[data-testid="episode-list-item"]
+  ):not([data-obf-scanned]) {
+  visibility: hidden !important;
+}
+.obf-site-prime .obf-series-note {
+  font-family: "Amazon Ember", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Watched bars: how far you got, on cards and episodes. Not the player's. */
+.obf-thumb-progress :is(li[data-testid="episode-list-item"], article[data-testid], [data-testid="atf-component-next-gen"])
+  :is([data-testid*="progress" i], [data-automation-id*="progress" i], [role="progressbar"]):not([data-obf-item="reveal"] *) {
+  display: none !important;
+}
+
+/* Stand-in badges (core.renderStandIns): a text-less copy of Prime's, labelled by CSS. */
+.obf-pv-badge {
+  visibility: hidden !important;
+  pointer-events: none;
+}
+.obf-pv-face::after {
+  content: attr(data-label);
+  white-space: nowrap; /* Prime's slot is sized for "46min": "Very long" would wrap */
+}
+.obf-pv-face[data-tint] {
+  font-weight: 600;
+  padding: 0 0.4em;
+  border-radius: 0.25em;
+}
+.obf-thumb-sub .obf-pv-badge:not([data-obf-item="reveal"] *),
+.obf-thumb-sub [data-obf-item="reveal"] [data-obf-item="protect"] .obf-pv-badge {
+  visibility: visible !important;
+}
+/* Hover-to-reveal: the real runtime while the pointer is over the episode or card. */
+.obf-hover-reveal :is(li[data-testid="episode-list-item"], article[data-testid]):hover [data-obf-dur] {
+  opacity: 1 !important;
+}
+.obf-hover-reveal :is(li[data-testid="episode-list-item"], article[data-testid]):hover .obf-pv-badge {
+  visibility: hidden !important;
+}
