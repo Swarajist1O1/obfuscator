@@ -1,0 +1,156 @@
+/* JioHotstar (experimental). Class names are hashed: these lean on data-testid and aria-label
+   attributes and on where things sit; re-check them when JioHotstar redesigns (dev/live-hotstar.mjs). */
+
+/* ---------- Player: time remaining and seek bar ---------- */
+/* The seek bar's box holds the "Current position" handle; the time remaining is its neighbour
+   in the row. Found by their places too, so they're hidden before ours is mounted. */
+:is(.obf-pending, .obf-protect) [data-testid="player-space-container"] :is(
+    [data-obf-hs-remaining],
+    :has(> * > [role="button"] [aria-label="Current position"]) > :not(:has([aria-label="Current position"])):not(.obf-time-info)
+  ) {
+  display: none !important;
+}
+.obf-site-hotstar [data-testid="player-space-container"] .obf-time-info {
+  flex: none;
+  align-self: center;
+  margin-left: 1em;
+  white-space: nowrap;
+  color: #fff;
+  font-weight: 600;
+}
+.obf-site-hotstar .obf-time-info [data-obf-pill] {
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+/* The bar gives way so our (wider) clock fits in the row. */
+.obf-protect [data-testid="player-space-container"] [data-obf-hs-seek] {
+  min-width: 0 !important;
+  flex-shrink: 1 !important;
+}
+
+/* Hidden (and untouchable) unless the bar is Normal; our track goes in its place. */
+:is(.obf-pending, .obf-bar-hidden, .obf-bar-fuzzy, .obf-bar-decoy) [data-testid="player-space-container"]
+  :is([data-obf-hs-seek], :has(> [role="button"] [aria-label="Current position"])) > :not(.obf-track) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+/* With JioHotstar's own bar: its hover preview keeps the picture, not the time. */
+:is(.obf-pending, .obf-protect) [data-testid="player-space-container"] [data-obf-hs-preview] {
+  visibility: hidden !important;
+}
+[data-testid="player-space-container"] [data-obf-hs-seek] {
+  position: relative !important;
+}
+[data-testid="player-space-container"] [data-obf-hs-seek] > .obf-track {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+:root.obf-site-hotstar { /* the track, and the bar toggle in the skip buttons */
+  --obf-accent: #1492ff;
+}
+
+/* Skip buttons next to JioHotstar's own ±10s ones, about their size. */
+.obf-site-hotstar [data-testid="player-space-container"] .obf-skip-group {
+  height: auto;
+  align-self: center;
+  margin: 0 0.5em 0 1em;
+}
+.obf-site-hotstar [data-testid="player-space-container"] .obf-skip {
+  width: 44px;
+  height: 44px;
+}
+.obf-site-hotstar [data-testid="player-space-container"] .obf-icon {
+  width: 78%;
+  height: 78%;
+}
+
+/* ---------- Pages and cards: runtimes ---------- */
+/* Before the scan has looked at them, a hero's or card's tags ("2026 · U/A 16+ · 3h 22m") and
+   an episode's ("S4 E1 · 29 May 2025 · 38m"), and the length on a wide card. */
+:is(.obf-pending, .obf-thumbs) :is(
+    [data-testid="dt-hero-id"],
+    [data-testid="masthead-container"],
+    [data-testid="tray-card-default"],
+    [data-testid="tray-card-hover"],
+    li[data-testid="episode-card"]
+  ):not([data-obf-scanned]) :is([data-testid="textTag"], [data-testid="card-hover-container"], p.text-right),
+:is(.obf-pending, .obf-thumbs) [data-test-id="content-info-widget"]:not([data-obf-scanned]) p span {
+  opacity: 0 !important;
+}
+/* A revealed card inside a protected one shows; a protected one inside a revealed one stays hidden. */
+.obf-thumbs [data-obf-item="reveal"] [data-obf-item="protect"] [data-obf-dur] {
+  opacity: 0 !important;
+}
+
+/* ---------- A series' size (content/series.js; the rest is in common.css) ---------- */
+/* Before the scan has looked at them: the season tabs and the episodes (cut short after). */
+:is(.obf-pending, .obf-thumbs) [data-testid="scroll-section-Episodes"]:not([data-obf-scanned]),
+:is(.obf-pending, .obf-thumbs) li[data-testid="episode-card"]:not([data-obf-scanned]) {
+  visibility: hidden !important;
+}
+/* "Special Moments from Season 4" while the tabs end before it. */
+[data-obf-hs-later] {
+  display: none !important;
+}
+/* Moving a show's page from its latest season to yours: that season's episodes stay hidden. */
+[data-obf-hs-moving] li[data-testid="episode-card"] {
+  visibility: hidden !important;
+}
+/* "Watch Latest Season" without "S4 E1" (the latest season's number is the count). */
+[data-obf-hs-latest]:not([aria-label]) {
+  display: none !important;
+}
+/* The note at the end of the season tabs: one line, beside them. */
+.obf-site-hotstar .obf-picker-note {
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin-left: 4px;
+}
+.obf-site-hotstar .obf-picker-note-body {
+  color: #fff;
+  font-size: 15px;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  padding: 0 !important;
+}
+.obf-site-hotstar .obf-series-note,
+.obf-site-hotstar .obf-picker-note {
+  font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Watched bars: how far you got, on cards and episodes. Not the player's. */
+.obf-thumb-progress :is(li[data-testid="episode-card"], [data-testid="tray-card-default"], [data-testid="tray-card-hover"], [data-testid="dt-hero-id"])
+  :is([data-testid*="progress" i], [class*="progress" i], [role="progressbar"]):not([data-obf-item="reveal"] *) {
+  display: none !important;
+}
+
+/* Stand-in badges (core.renderStandIns): a text-less copy of JioHotstar's, labelled by CSS. */
+.obf-hs-badge {
+  visibility: hidden !important;
+  pointer-events: none;
+}
+.obf-hs-face::after {
+  content: attr(data-label);
+  white-space: nowrap;
+}
+.obf-hs-face[data-tint] {
+  font-weight: 600;
+  padding: 0 0.4em;
+  border-radius: 0.25em;
+}
+.obf-thumb-sub .obf-hs-badge:not([data-obf-item="reveal"] *),
+.obf-thumb-sub [data-obf-item="reveal"] [data-obf-item="protect"] .obf-hs-badge {
+  visibility: visible !important;
+}
+/* Hover-to-reveal: the real runtime while the pointer is over the episode or card. */
+.obf-hover-reveal :is(li[data-testid="episode-card"], [data-testid="tray-card-default"], [data-testid="tray-card-hover"]):hover [data-obf-dur] {
+  opacity: 1 !important;
+}
+.obf-hover-reveal :is(li[data-testid="episode-card"], [data-testid="tray-card-default"], [data-testid="tray-card-hover"]):hover .obf-hs-badge {
+  visibility: hidden !important;
+}
