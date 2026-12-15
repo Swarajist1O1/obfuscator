@@ -1,0 +1,151 @@
+<!doctype html>
+<!--
+  A tiny stand-in for a YouTube watch page, using the same element names/classes the
+  extension targets. Used by dev/smoke.mjs; you can also open it by hand via `npm run smoke -- --keep`.
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mock video - YouTube</title>
+  <style>
+    body { font: 14px system-ui; background: #111; color: #eee; margin: 20px; }
+    #movie_player { position: relative; width: 640px; height: 360px; background: #000; }
+    video { width: 100%; height: 100%; }
+    .ytp-chrome-bottom { position: absolute; left: 12px; right: 12px; bottom: 0; height: 48px; }
+    .ytp-progress-bar-container { position: absolute; left: 0; right: 0; top: -5px; height: 5px; }
+    .ytp-progress-bar { height: 100%; background: red; }
+    .ytp-chrome-controls { display: flex; height: 48px; align-items: center; }
+    .ytp-left-controls { display: flex; height: 100%; align-items: center; gap: 8px; }
+    .ytp-time-contents { display: flex; white-space: pre; }
+    .thumbs { display: flex; gap: 12px; margin: 16px 0; }
+    ytd-rich-item-renderer { display: block; width: 200px; }
+    ytd-thumbnail { display: block; position: relative; height: 110px; background: #333; }
+    ytd-thumbnail-overlay-time-status-renderer, .new-badge { position: absolute; right: 4px; bottom: 4px; background: #000; padding: 2px 4px; }
+  </style>
+</head>
+<body>
+  <div id="movie_player">
+    <video class="html5-main-video" src="tone.wav" muted preload="auto"></video>
+    <div class="ytp-overlay-top-right"><button class="ytp-playlist-menu-button"><div class="ytp-playlist-menu-button-text">3/86</div></button></div>
+    <div class="ytp-chrome-bottom">
+      <div class="ytp-progress-bar-container"><div class="ytp-progress-bar"></div></div>
+      <div class="ytp-chrome-controls">
+        <div class="ytp-left-controls">
+          <!-- Same nesting as the real player (Dec 2026). -->
+          <div class="ytp-time-display"><span class="ytp-time-wrapper"><div class="ytp-time-contents"><span class="ytp-time-clip-icon"></span><span class="ytp-time-current">0:00</span><span class="ytp-time-separator"> / </span><span class="ytp-time-duration">0:30</span></div></span></div>
+          <span class="ytp-chapter-container">Chapter 1</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h1 id="title"></h1>
+
+  <div class="thumbs">
+    <ytd-rich-item-renderer id="item-protect">
+      <ytd-thumbnail><a id="thumbnail" href="/watch?v=match111"></a><ytd-thumbnail-overlay-time-status-renderer>12:34</ytd-thumbnail-overlay-time-status-renderer></ytd-thumbnail>
+      <a id="video-title" href="/watch?v=match111">Arsenal vs Chelsea highlights</a>
+      <ytd-channel-name><a href="/@sports">Sports Channel</a></ytd-channel-name>
+    </ytd-rich-item-renderer>
+    <!-- No title word matches this one: it goes by the site's level ("When nothing matches"). -->
+    <ytd-rich-item-renderer id="item-plain">
+      <ytd-thumbnail><a id="thumbnail" href="/watch?v=plain444"></a><ytd-thumbnail-overlay-time-status-renderer>12:34</ytd-thumbnail-overlay-time-status-renderer></ytd-thumbnail>
+      <a id="video-title" href="/watch?v=plain444">Sunday league catch-up</a>
+      <ytd-channel-name><a href="/@sports">Sports Channel</a></ytd-channel-name>
+    </ytd-rich-item-renderer>
+    <!-- Live stream card, 2026 lockup structure. -->
+    <ytd-rich-item-renderer id="item-live">
+      <yt-thumbnail-view-model><a href="/watch?v=live3333"></a><yt-thumbnail-overlay-badge-view-model><yt-thumbnail-badge-view-model><badge-shape class="yt-badge-shape--thumbnail-live"><div class="yt-badge-shape__text">LIVE</div></badge-shape></yt-thumbnail-badge-view-model></yt-thumbnail-overlay-badge-view-model></yt-thumbnail-view-model>
+      <a id="video-title" href="/watch?v=live3333">Championship final live</a>
+      <ytd-channel-name><a>Sports Channel</a></ytd-channel-name>
+    </ytd-rich-item-renderer>
+    <ytd-rich-item-renderer id="item-reveal">
+      <ytd-thumbnail><a id="thumbnail" href="/watch?v=bike2222"></a><div class="new-badge"><span>1:02:03</span></div></ytd-thumbnail>
+      <a id="video-title" href="/watch?v=bike2222">How to fix a bike</a>
+      <ytd-channel-name><a>DIY Channel</a></ytd-channel-name>
+    </ytd-rich-item-renderer>
+    <!-- Playlist card, 2026 lockup structure: its size is a badge like a length. -->
+    <ytd-rich-item-renderer id="item-playlist">
+      <yt-thumbnail-view-model><a href="/playlist?list=PLmock"></a><yt-thumbnail-overlay-badge-view-model><yt-thumbnail-badge-view-model><badge-shape><div class="ytBadgeShapeIcon"><svg width="12" height="12"></svg></div><div class="ytBadgeShapeText">62 videos</div></badge-shape></yt-thumbnail-badge-view-model></yt-thumbnail-overlay-badge-view-model></yt-thumbnail-view-model>
+      <a id="video-title" href="/playlist?list=PLmock">Pokemon Adventures Red</a>
+      <ytd-channel-name><a>DIY Channel</a></ytd-channel-name>
+    </ytd-rich-item-renderer>
+    <!-- Playlist card from search results (2026 lockup): its first videos are listed with
+         their exact lengths, then "View full playlist". -->
+    <yt-lockup-view-model id="item-search-pl">
+      <yt-lockup-metadata-view-model>
+        <h3><a class="ytLockupMetadataViewModelTitle" href="/watch?v=pkmn0000001&amp;list=PLsearch"><span>Pokemon Adventures Red Chapter (GBA)</span></a></h3>
+        <yt-content-metadata-view-model>
+          <div class="ytContentMetadataViewModelMetadataRow"><span class="ytContentMetadataViewModelMetadataText"><span><a>DIY Channel</a></span></span><span class="ytContentMetadataViewModelDelimiter"> </span><span class="ytContentMetadataViewModelMetadataText"><span><a>Playlist</a></span></span></div>
+          <div class="ytContentMetadataViewModelMetadataRow"><span class="ytContentMetadataViewModelMetadataText"><a id="line-1" href="/watch?v=pkmn0000001&amp;list=PLsearch">Part 1 - The Phantom Pokemon! · 26:03</a></span></div>
+          <div class="ytContentMetadataViewModelMetadataRow"><span class="ytContentMetadataViewModelMetadataText"><a id="line-2" href="/watch?v=pkmn0000002&amp;list=PLsearch">Part 2 - Brock's Tournament! · 30:42</a></span></div>
+          <div class="ytContentMetadataViewModelMetadataRow"><span class="ytContentMetadataViewModelMetadataText"><span style="font-weight: 500;"><a id="view-full" href="/playlist?list=PLsearch">View full playlist</a></span></span></div>
+        </yt-content-metadata-view-model>
+      </yt-lockup-metadata-view-model>
+    </yt-lockup-view-model>
+  </div>
+
+  <!-- A playlist page (only at /playlist): 2026 lockup rows, each in its own <div>, as on
+       youtube.com; the red resume bar sits in the bottom overlay with the time badge. Parts 1–2 are watched, part 3 half watched; part 12 is the "FINALE". -->
+  <ytd-browse page-subtype="playlist" id="pl-page">
+    <yt-page-header-view-model><span class="ytContentMetadataViewModelMetadataText">Playlist</span><span class="ytContentMetadataViewModelDelimiter"> • </span><span class="ytContentMetadataViewModelMetadataText" id="pl-count">12 videos</span></yt-page-header-view-model>
+    <div id="primary"><div id="contents"></div></div>
+  </ytd-browse>
+  <script>
+    if (location.pathname === '/playlist') {
+      document.querySelector('.thumbs').remove();
+      const watched = { 1: 100, 2: 100, 3: 40 };
+      const lengths = ['20:48', '9:12', '31:05', '14:40', '22:10', '18:03', '27:44', '11:59', '16:20', '24:31', '19:47', '7:56'];
+      // ?list=PLdesc: the same series, listed last part first (some playlists run that way).
+      const desc = new URLSearchParams(location.search).get('list') === 'PLdesc';
+      const rows = lengths.map((len, i) => {
+        const n = i + 1;
+        const href = `/watch?v=part${String(n).padStart(7, '0')}&list=PLseries&index=${n}`;
+        const bar = watched[n] ? `<yt-thumbnail-overlay-progress-bar-view-model><div><div style="width: ${watched[n]}%;"></div></div></yt-thumbnail-overlay-progress-bar-view-model>` : '';
+        return `<div><yt-lockup-view-model id="row-${n}"><a class="ytLockupViewModelContentImage" href="${href}"><yt-thumbnail-view-model>` +
+          `<yt-thumbnail-bottom-overlay-view-model>${bar}<yt-thumbnail-badge-view-model><badge-shape><div class="ytBadgeShapeText">${len}</div></badge-shape></yt-thumbnail-badge-view-model></yt-thumbnail-bottom-overlay-view-model>` +
+          `</yt-thumbnail-view-model></a><h3><a class="ytLockupMetadataViewModelTitle" href="${href}">Series Part ${n}${n === 12 ? ' FINALE' : ''}</a></h3>` +
+          `<span class="ytContentMetadataViewModelMetadataText"><a href="/@series">Series Channel</a></span></yt-lockup-view-model></div>`;
+      });
+      document.querySelector('#pl-page #contents').innerHTML = (desc ? rows.reverse() : rows).join('');
+    } else document.getElementById('pl-page').remove();
+  </script>
+
+  <!-- Structure copied from a real playlist panel (Dec 2026). -->
+  <ytd-playlist-panel-renderer>
+    <div id="publisher-container">
+      <yt-formatted-string class="publisher">Story Channel</yt-formatted-string>
+      <div class="index-message-wrapper">
+        <span class="index-message" hidden>3 / 86</span>
+        <yt-formatted-string class="index-message"><span>3</span><span> / </span><span>86</span></yt-formatted-string>
+      </div>
+    </div>
+    <div id="items" class="playlist-items">
+      <ytd-playlist-panel-video-renderer id="pl-1"><span id="index">1</span> Part 1</ytd-playlist-panel-video-renderer>
+      <ytd-playlist-panel-video-renderer id="pl-2"><span id="index">2</span> Part 2</ytd-playlist-panel-video-renderer>
+      <ytd-playlist-panel-video-renderer id="pl-3" selected><span id="index">▶</span> Part 3</ytd-playlist-panel-video-renderer>
+      <ytd-playlist-panel-video-renderer id="pl-4"><span id="index">4</span> Part 4</ytd-playlist-panel-video-renderer>
+      <ytd-playlist-panel-video-renderer id="pl-5"><span id="index">5</span> Part 5</ytd-playlist-panel-video-renderer>
+      <ytd-playlist-panel-video-renderer id="pl-86"><span id="index">86</span> Part 86 FINALE</ytd-playlist-panel-video-renderer>
+    </div>
+  </ytd-playlist-panel-renderer>
+
+  <ytd-comments id="comments">
+    <p>Best part at <a id="ts" href="/watch?v=abc123&t=5025s">1:23:45</a>, see <a id="plain" href="/x">this link</a></p>
+  </ytd-comments>
+
+  <script>
+    // Mimic the player API the main-world bridge reads.
+    const params = new URLSearchParams(location.search);
+    const title = params.get('title') || 'Episode 4: The Reckoning';
+    document.getElementById('title').textContent = title;
+    document.getElementById('movie_player').getPlayerResponse = () => ({
+      videoDetails: { videoId: params.get('v'), title, author: 'Story Channel', channelId: 'UCstory', isLive: false },
+      microformat: { playerMicroformatRenderer: { category: params.get('cat') || 'Entertainment', ownerProfileUrl: 'http://www.youtube.com/@storychannel' } },
+    });
+    // Count digit keys that reach the page (the extension should swallow them).
+    window.digitKeysSeen = 0;
+    document.addEventListener('keydown', (e) => { if (/^[0-9]$/.test(e.key)) window.digitKeysSeen++; });
+  </script>
+</body>
+</html>
